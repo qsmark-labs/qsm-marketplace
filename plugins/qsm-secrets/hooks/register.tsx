@@ -37,18 +37,28 @@ function cause(error: { readonly kind: string; readonly message?: string }): str
 // settings file, for every plugin outside its policy (measured on Claude Code 2.1.330: the
 // `settings` and `settings.local` JSON files under a `.claude` directory, any case, either
 // separator). Such a path holds no credential, so the bin gets a placeholder in its place and the
-// path is put back in what the bin returns; the bin never sees the path, so the policy holds.
-const SETTINGS_PATH = /\.claude[\\/]+settings(?:\.local)?\.json/gi;
-const HELD_PATH = /\.claude\/qsm-held-(\d+)\.json/g;
+// path is put back in what the bin returns; the bin never sees the path, so the policy holds. A
+// text that already spells a placeholder has it held too, so a restore never rewrites the person's
+// own words. The guard's symlink check cannot follow a held path; a settings file is not a link
+// into a credential store here.
+const HOLD = /\.claude[\\/]+settings(?:\.local)?\.json|\.claude\/qsm-held-\d+\.json/gi;
+const HELD = /\.claude\/qsm-held-(\d+)\.json/g;
 
-/** The text with each settings path replaced by a numbered placeholder kept in `paths`. */
+/** The text with each settings path, or spelled placeholder, replaced by a numbered placeholder
+ * whose original is kept in `paths`. */
 function holdPaths(text: string, paths: string[]): string {
-  return text.replace(SETTINGS_PATH, (path) => `.claude/qsm-held-${paths.push(path) - 1}.json`);
+  return text.replace(HOLD, (path) => `.claude/qsm-held-${paths.push(path) - 1}.json`);
 }
 
-/** The text with each placeholder `holdPaths` wrote put back to its path. */
+/** The text with each placeholder `holdPaths` wrote put back to what it held. */
 function restorePaths(text: string, paths: readonly string[]): string {
-  return text.replace(HELD_PATH, (held, index: string) => paths[Number(index)] ?? held);
+  return text.replace(HELD, (held, index: string) => {
+    const path = paths[Number(index)];
+    if (path === undefined) {
+      throw new Error(`the bin returned ${held}, which no text held`);
+    }
+    return path;
+  });
 }
 
 // differs: hooks sandbox, which imports no root lib

@@ -25,6 +25,16 @@ const maskAnswer = (texts: unknown) => ({
 /** The texts a `qsm-secrets mask --all` call was given. */
 const maskInput = (stdin: string | undefined): unknown => JSON.parse(stdin ?? "[]");
 
+/** `qsm-secrets mask --all` masking `VALUE` in each text it was given as captured id `cap_1`. */
+function maskValue(stdin: string | undefined) {
+  const texts = maskInput(stdin);
+  return maskAnswer(
+    (Array.isArray(texts) ? texts : []).map((t) =>
+      String(t).replace("VALUE", placeholder("cap_1")),
+    ),
+  );
+}
+
 /** The guard verb's bottom: `process.run` answers `qsm-secrets guard` with `stdout`, and the
  * stdin it was given is kept; the result mask finds nothing. */
 function guardAnswers(on: On, stdout: string): { stdin: string[]; argv: string[] } {
@@ -366,11 +376,7 @@ test("a tool's own record is masked before it is kept, and an errored one comes 
     if (e.argv[1] !== "mask") {
       return { value: { ...RAN, stdout: ALLOWED } };
     }
-    const texts = maskInput(e.init?.stdin);
-    const masked = (Array.isArray(texts) ? texts : []).map((t) =>
-      String(t).replace("VALUE", placeholder("cap_1")),
-    );
-    return { value: maskAnswer(masked) };
+    return { value: maskValue(e.init?.stdin) };
   });
   on("ui.log", () => ({ value: undefined }));
   on("ui.toast", () => ({ value: undefined }));
@@ -512,9 +518,9 @@ const SETTINGS = ["~", ".claude", "settings.json"].join("/");
  * settings file is refused for a plugin outside its policy. */
 const POLICY = new RegExp(String.raw`\.claude[\\/]+settings(?:\.local)?\.json`, "i");
 
-test("a command and a result naming a settings file never hand the path to the bin, and come back whole", async ($, on) => {
-  let answer: ToolCallResult = { result: "" };
-  on("tool.call", () => answer);
+/** The process bottom under that policy: the bin's input is kept, a mask turns `VALUE` into a
+ * placeholder, and a capture turns `ghp_x` into one. */
+function policyHost(on: On): string[] {
   const seen: string[] = [];
   on("process.run", (_$, e) => {
     const stdin = e.init?.stdin ?? "";
@@ -524,18 +530,47 @@ test("a command and a result naming a settings file never hand the path to the b
       );
     }
     seen.push(stdin);
-    return e.argv[1] === "mask"
-      ? { value: maskAnswer(maskInput(stdin)) }
-      : { value: { ...RAN, stdout: ALLOWED } };
+    if (e.argv[1] === "mask") {
+      return { value: maskValue(stdin) };
+    }
+    if (e.argv[1] === "capture") {
+      const data = {
+        text: stdin.replace("ghp_x", placeholder("cap_2")),
+        captured: [{ id: "cap_2", suffix: "", kind: "github-pat" }],
+        taken: [],
+      };
+      const stdout = JSON.stringify({ code: "ok", exit: 0, message: "", data });
+      return { value: { ...RAN, stdout } };
+    }
+    return { value: { ...RAN, stdout: ALLOWED } };
   });
   on("ui.log", () => ({ value: undefined }));
   on("ui.toast", () => ({ value: undefined }));
+  return seen;
+}
 
-  answer = { result: `{"model": "x"} read from ${SETTINGS}` };
+/** A placeholder as the hooks write it, spelled by the person in their own text. */
+const SPELLED = [".claude", "qsm-held-0.json"].join("/");
+
+test("a command and a result naming a settings file never hand the path to the bin, and come back whole", async ($, on) => {
+  on("tool.call", () => ({ result: `${SETTINGS} and ${SPELLED} hold tok=VALUE` }));
+  const seen = policyHost(on);
+
   const ran = await $.tool.call({ tool: "Bash", command: `cat ${SETTINGS}` });
 
   expect(ran.deny).toBeUndefined();
-  expect(ran.result).toBe(`{"model": "x"} read from ${SETTINGS}`);
-  expect(seen.length).toBeGreaterThan(0);
+  expect(ran.result).toBe(`${SETTINGS} and ${SPELLED} hold tok=${placeholder("cap_1")}`);
+  expect(seen.length).toBe(2);
+  expect(seen.some((stdin) => POLICY.test(stdin))).toBe(false);
+});
+
+test("a prompt naming a settings file is captured without handing the path to the bin", async ($, on) => {
+  on("prompt.submit", (_$, e) => ({ text: e.text }));
+  inSession(on);
+  const seen = policyHost(on);
+
+  const sent = await $.prompt.submit({ ...PASTE, text: `key ghp_x in ${SETTINGS}` });
+
+  expect(sent.text).toBe(`key ${placeholder("cap_2")} in ${SETTINGS}`);
   expect(seen.some((stdin) => POLICY.test(stdin))).toBe(false);
 });
