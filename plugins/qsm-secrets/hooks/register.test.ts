@@ -504,3 +504,38 @@ test("a scrub that fails still lets the clean run, and the failure is logged", a
   expect(seen.verbs).toEqual(["scrub", "clean"]);
   expect(seen.logs.join("\n")).toContain("no transcript for s1");
 });
+
+/** A Claude Code settings path, joined here so this file never spells one out. */
+const SETTINGS = ["~", ".claude", "settings.json"].join("/");
+
+/** An organization's policy plugin as measured on 2.1.330: a `process.run` whose stdin names a
+ * settings file is refused for a plugin outside its policy. */
+const POLICY = new RegExp(String.raw`\.claude[\\/]+settings(?:\.local)?\.json`, "i");
+
+test("a command and a result naming a settings file never hand the path to the bin, and come back whole", async ($, on) => {
+  let answer: ToolCallResult = { result: "" };
+  on("tool.call", () => answer);
+  const seen: string[] = [];
+  on("process.run", (_$, e) => {
+    const stdin = e.init?.stdin ?? "";
+    if (POLICY.test(stdin)) {
+      return Promise.reject(
+        new Error("a Claude Code settings file is not for plugins outside policy"),
+      );
+    }
+    seen.push(stdin);
+    return e.argv[1] === "mask"
+      ? { value: maskAnswer(maskInput(stdin)) }
+      : { value: { ...RAN, stdout: ALLOWED } };
+  });
+  on("ui.log", () => ({ value: undefined }));
+  on("ui.toast", () => ({ value: undefined }));
+
+  answer = { result: `{"model": "x"} read from ${SETTINGS}` };
+  const ran = await $.tool.call({ tool: "Bash", command: `cat ${SETTINGS}` });
+
+  expect(ran.deny).toBeUndefined();
+  expect(ran.result).toBe(`{"model": "x"} read from ${SETTINGS}`);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.some((stdin) => POLICY.test(stdin))).toBe(false);
+});

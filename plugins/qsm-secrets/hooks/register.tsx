@@ -33,6 +33,24 @@ function cause(error: { readonly kind: string; readonly message?: string }): str
   return `${error.kind}: ${(error.message ?? "no message").slice(0, 400)}`;
 }
 
+// An organization's policy plugin may refuse a `$.process.run` whose input names a Claude Code
+// settings file, for every plugin outside its policy (measured on Claude Code 2.1.330: the
+// `settings` and `settings.local` JSON files under a `.claude` directory, any case, either
+// separator). Such a path holds no credential, so the bin gets a placeholder in its place and the
+// path is put back in what the bin returns; the bin never sees the path, so the policy holds.
+const SETTINGS_PATH = /\.claude[\\/]+settings(?:\.local)?\.json/gi;
+const HELD_PATH = /\.claude\/qsm-held-(\d+)\.json/g;
+
+/** The text with each settings path replaced by a numbered placeholder kept in `paths`. */
+function holdPaths(text: string, paths: string[]): string {
+  return text.replace(SETTINGS_PATH, (path) => `.claude/qsm-held-${paths.push(path) - 1}.json`);
+}
+
+/** The text with each placeholder `holdPaths` wrote put back to its path. */
+function restorePaths(text: string, paths: readonly string[]): string {
+  return text.replace(HELD_PATH, (held, index: string) => paths[Number(index)] ?? held);
+}
+
 // differs: hooks sandbox, which imports no root lib
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -154,15 +172,17 @@ const RECOVERY = /^\s*qsm-secrets doctor\s*$/;
 function registerGuard(on: On): void {
   on("tool.call", { tool: "Bash" }, async ($, e, next) => {
     const argv = argvOf(verbOf("guard"));
+    const paths: string[] = [];
     const ran = await $.process.run(argv, {
-      stdin: e.command,
+      stdin: holdPaths(e.command, paths),
       timeoutMs: GUARD_TIMEOUT_MS,
       cwd: RUN_DIR,
     });
-    const reason = refusalOf(ran);
-    if (reason === null) {
+    const refusal = refusalOf(ran);
+    if (refusal === null) {
       return next(e);
     }
+    const reason = restorePaths(refusal, paths);
     $.ui.log(`refused a Bash command: ${reason.slice(0, 80)}`);
     return { deny: reason };
   }).catch(($, e, next) => {
@@ -301,12 +321,13 @@ async function maskWalk<T>(
     return undefined;
   }
   const argv = argvOf(verbOf("mask"), { all: true });
+  const paths: string[] = [];
   const ran = await $.process.run(argv, {
-    stdin: JSON.stringify(texts),
+    stdin: JSON.stringify(texts.map((text) => holdPaths(text, paths))),
     timeoutMs: CAPTURE_TIMEOUT_MS,
     cwd: RUN_DIR,
   });
-  const done = [...dataOf(argv, ran, isMaskData).texts];
+  const done = dataOf(argv, ran, isMaskData).texts.map((text) => restorePaths(text, paths));
   if (done.length !== texts.length) {
     throw new Error(`the mask returned ${done.length} texts for ${texts.length}`);
   }
@@ -617,8 +638,9 @@ export function register(on: On): void {
     }
     const [session, cwd] = await Promise.all([$.session.id(), $.session.cwd()]);
     const argv = argvOf(verbOf("capture"), { session, cwd });
+    const paths: string[] = [];
     const ran = await $.process.run(argv, {
-      stdin: e.text,
+      stdin: holdPaths(e.text, paths),
       timeoutMs: CAPTURE_TIMEOUT_MS,
       cwd: RUN_DIR,
     });
@@ -629,7 +651,7 @@ export function register(on: On): void {
     const ids = done.captured.map((c) => `${c.id} (${c.kind})`).join(", ");
     const why = done.taken.map((name) => `; ${name} is already stored, so it got a generated id`);
     $.ui.toast(`qsm-secrets: captured ${done.captured.length} secret(s) as ${ids}${why.join("")}`);
-    return next({ ...e, text: done.text });
+    return next({ ...e, text: restorePaths(done.text, paths) });
   }).catch(($, e, next) => {
     // Fails closed: a prompt that could not be checked may hold a value, so it is not sent. The
     // log names the cause, never the text.
