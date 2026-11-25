@@ -1,23 +1,18 @@
 ---
 name: software-testing
-description: "Use when deciding whether a change needs a test at all, choosing the cheapest test that runs the real path, deciding what to mock, or arguing about coverage. Triggers: design test cases, what should I test, unit or integration, mock or real, coverage target, edge cases, boundary, how do I test this, is this testable. How a test file is written in a language is that language's dev skill."
+description: "Choose tests for behaviour that matters and decide what to fuzz, mutate, or check with coverage. Triggers: what should I test, unit or integration, behaviour testing, fuzz tests, property-based testing, surviving mutants, coverage gaps, co testovat, návrh testů. Test syntax belongs to the language skill."
 ---
 
 # Software testing
 
-A test is a question the system can answer wrong, and every test costs reading and upkeep. The
-default is no test file: run the real path once, the way the user meets it, and read the output.
-Write a test only when that run cannot be repeated cheaply or cannot reach the logic, and then
-choose the cheapest one that still runs the real path. A test that only restates the code
-just written agrees with every bug already in it.
-
 ## Before the first test
 
-- State what the thing promises as its user would say it, and what wrong looks like for each.
-- Check the promise against the real path first. If one run of the bin, the hook or the request
-  shows it, you are done.
-- A test earns its file when the run cannot be repeated by hand (a regression that will come back)
-  or cannot reach the logic (a parser's edge cases).
+- Name the observable promise and who or what breaks if it fails. Prioritize wrong results,
+  forbidden state changes, lost data, broken contracts, and failures that need recovery.
+- Prefer the cheapest repeatable proof through the public interface. A one-off check suits one-off
+  work. Keep an automated check for a promise that can regress and matters when it does.
+- Keep assertions on outputs, errors, or durable side effects. Skip framework behaviour, trivial
+  wiring with no decision, and cases already proved by a stronger test.
 
 ## Choosing the cases
 
@@ -34,11 +29,11 @@ just written agrees with every bug already in it.
 
 ## Choosing the level
 
-- The default test is the flow: the whole promise through the real surface (the bin as a user runs
-  it, the hook on its event, the request through the real handler) with the real other side where
-  one exists. A flow that works is the only proof that the pieces fit.
-- A test of one function alone is the exception, for rules the flow cannot reach cheaply (a
-  parser's edge cases, a scoring formula).
+- Use a unit test for an isolated rule such as parsing, validation, or a state transition.
+- Use an integration test for a promise that depends on pieces working together. Enter through
+  the public CLI, handler, or hook and exercise the real adapter when its semantics matter.
+- Express important user flows as Given/When/Then through the same integration entry point.
+  Use a Gherkin file when people need to read or review the executable scenarios.
 - Mock only the real external boundary: network, clock, file system, a paid API, something slow or
   non-deterministic. A test that mocks the class next door tests the mock's opinion of it.
 - A fake (an in-memory repository, a clock you set) beats a mock, because a fake behaves like the
@@ -52,17 +47,32 @@ just written agrees with every bug already in it.
 
 - The name is the promise and the case ("returns empty when the list has no active users"), so a
   failing name says what broke.
-- Arrange, act, assert, visibly, with the expected value written by hand. A loop or `if` in a test
-  needs its own test.
+- Keep arrange, act, and assert visible. Write the expected result or invariant independently of
+  the implementation.
 - Each test sets up what it needs, cleans what it made, and does not depend on order.
 
-## Coverage and confidence
+## Generate inputs at both levels
 
-- Coverage is a map of what is untested, not a score: a hundred percent with no assertion on the
-  result is zero tests. When a number is demanded, use mutation score.
-- Ten tests on the boundaries and forbidden moves beat two hundred on the happy middle.
-- Use property-based tests for rules that hold on all inputs (encode then decode returns the input,
-  sorting loses nothing), and let the tool find the case you did not.
+- For every unit and integration case, ask which input or state can vary and what must hold.
+  Generate those variations once per invariant at the level that owns it. Keep a fixed example
+  for a named decision, a regression, or a scenario with no meaningful variable input.
+- In unit tests, generate values around domain boundaries. In integration tests, vary public
+  payloads, CLI arguments, initial state, or operation sequences where components can disagree.
+  Keep each generated run isolated, with bounded cases and a seed or counterexample to replay.
+- For parsers and binary formats, use coverage-guided fuzzing when a target can cheaply explore
+  many paths. Keep the smallest failing input as a regression case.
+
+## Coverage and mutation
+
+- Read line and branch coverage where supported for both suites. Inspect missed paths in changed
+  code and the promises at risk. Add a test if missing that failure matters.
+- Mutate production rules and integration wiring. Use the relevant unit and integration suites
+  against those mutants. Put slow full-scope runs in CI and use changed-code runs for fast feedback.
+- Triage surviving mutants as a missing test or assertion, an equivalent change, or behaviour the
+  product permits. Check timeouts and failing baselines before drawing conclusions. Use the
+  smallest observable assertion that catches a meaningful survivor.
+- Name tool limits or unmeasured code when reporting results. Use the Langdev testing guide for
+  the language's tools.
 
 ## When a test fails
 
@@ -70,9 +80,13 @@ just written agrees with every bug already in it.
   wrong (fix it and say why), or the promise changed (change the test on purpose and name it).
 - Make a test pass by fixing the cause. Loosening an assertion, adding a retry or catching the
   exception hides the bug it caught. A test that fails only sometimes goes to the debugging skill.
+- A bug that escaped gets a check that reproduces it through the real path, only when it can come
+  back.
 
 ## Red flags
 
+- When a suite has unit tests and no check that runs the flow end to end, add the flow check,
+  because the pieces are proven and the product is not.
 - When a test asserts only that a mock was called, or has no assertion, replace it with one on the
   result, because it tests your opinion of the code.
 - When setup is longer than the test, look for a hard-to-use interface or the wrong level, because
@@ -84,3 +98,8 @@ just written agrees with every bug already in it.
 - When a test sleeps, inject the clock, because time is a hidden dependency that makes the test slow
   and flaky.
 - When a test depends on the machine ("works on mine"), name the dependency and remove it.
+
+## Say it in the reply
+
+List the promises covered and the ones left out, one line each: "Covered: empty list, one item,
+duplicate id. Not covered: concurrent insert." The user checks the second list.

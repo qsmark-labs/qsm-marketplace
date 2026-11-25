@@ -56,6 +56,11 @@ it out. A language plugin such as qsm-langdev-py is only the skill that teaches 
 language; uninstalling it changes no gate, so stay installed and remove the language from the
 project that does not need it.
 
+## Testing
+
+See [testing tools by language](USAGE.md#testing) for unit, integration, behaviour, generated-input,
+mutation, and coverage checks in your project.
+
 ## Caveats
 
 - Every point has a target per checker, and a timeout that stops a run: edit 5 s and 7.5 s (one

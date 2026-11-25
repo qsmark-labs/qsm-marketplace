@@ -5,6 +5,7 @@ runs: 3
 max_turns: 2
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
-
-I changed how a CLI parses its --since flag. What should I test, and do I need unit tests,
-or is running it enough?
+A CLI accepts --since, parses dates and reads records from a real SQLite database. An invalid
+date must fail before querying. We have one happy-path smoke test, 90% line coverage, and a
+surviving mutant that changes the cutoff comparison. Propose the smallest unit, integration,
+and generated-input checks worth keeping. What should I do with coverage and the mutant?

@@ -216,8 +216,11 @@ mise exec -- bun run test:hooks
 - Every test runs in parallel, here and in CI: one worker per core, so the machine is loaded by
   design. A test owns everything it uses (its sandbox, home, processes and ports), waits for the
   end of what it starts, and leaves nothing behind, so it runs again at once, alone or beside any
-  other. It stays simple: the flow it proves and nothing else. A tool's tests carry fuzz cases for
-  its inputs and a mutation run of its logic.
+  other.
+- Test observable promises whose failure matters. Vary meaningful inputs in unit and integration
+  tests, run mutation testing on each tool's production logic with both suites, and use coverage
+  to find untested promises. The software-testing skill explains how to pick the cases.
+  [Langdev testing tools](plugins/qsm-langdev/USAGE.md#testing) names the tools by language.
 - No test is flaky. A test that fails once and passes on a rerun hides a cause, and the cause is
   found and fixed; a rerun to green is never the answer.
 - The preload `lib/fixtures/sandbox.ts` gives every test 30 s, a fresh run directory, git without
