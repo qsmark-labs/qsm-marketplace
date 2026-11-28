@@ -1,5 +1,5 @@
 ---
-name: spec-archive-closes-every-bound-task
+name: spec-archive-merge-by-reading
 runs: 3
 max_turns: 24
 allowed_tools: [Read, Glob, Grep, Skill]

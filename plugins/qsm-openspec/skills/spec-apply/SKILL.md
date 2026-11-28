@@ -41,7 +41,7 @@ Work inline. Subagents only for disjoint, fully decided tasks.
 ## Finishing
 
 Done is: all lines ticked, the project's tests green, `openspec validate <id> --strict` green.
-Report it; review and push when the person asks.
+Then review and push by the git rule.
 
 ## Say it in the reply
 
