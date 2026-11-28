@@ -5,14 +5,20 @@ description: "Use when deciding what behaviour to test and whether to generate c
 
 # Software testing
 
+A test earns its upkeep when it catches a failure someone would act on. Use this skill to choose
+the least expensive evidence for that promise and avoid cases that repeat stronger checks.
+
 ## Before the first test
 
 - Name the observable promise and who or what breaks if it fails. Prioritize wrong results,
-  forbidden state changes, lost data, broken contracts, and failures that need recovery.
+  forbidden state changes, lost data, broken contracts, and failures that need recovery, because
+  these failures affect what a user or downstream caller can safely do.
 - Prefer the cheapest repeatable proof through the public interface. A one-off check suits one-off
-  work. Keep an automated check for a promise that can regress and matters when it does.
+  work because it needs evidence once. Automate meaningful promises that can regress so the
+  evidence survives later changes.
 - Keep assertions on outputs, errors, or durable side effects. Skip framework behaviour, trivial
-  wiring with no decision, and cases already proved by a stronger test.
+  wiring with no decision, and cases already proved by a stronger test, because they add upkeep
+  without protecting another promise.
 
 ## Choosing the cases
 
@@ -32,7 +38,7 @@ description: "Use when deciding what behaviour to test and whether to generate c
 - Start with the real flow through the public CLI, handler, or hook. Use an integration test
   when the result depends on pieces or adapters working together.
 - Use a unit test for an isolated rule the real flow cannot exercise cheaply, such as the many
-  boundaries of a parser or state transition.
+  boundaries of a parser or state transition, because the unit can check them with less setup.
 - Express important user flows as Given/When/Then through the same integration entry point.
   Use a Gherkin file when shared executable examples give reviewers a common vocabulary.
 - Consider a formal proof for a stable invariant with a high cost of failure. If the proof is
@@ -52,8 +58,8 @@ description: "Use when deciding what behaviour to test and whether to generate c
 - The name is the promise and the case ("returns empty when the list has no active users"), so a
   failing name says what broke.
 - Keep arrange, act, and assert visible. Write the expected result or invariant independently of
-  the implementation.
-- Each test sets up what it needs, cleans what it made, and does not depend on order.
+  the implementation so a bug in the implementation cannot also define the expected answer.
+- Give each test its own setup and cleanup so failures reproduce in isolation or in parallel.
 
 ## Generate inputs where the invariant lives
 
@@ -76,7 +82,8 @@ description: "Use when deciding what behaviour to test and whether to generate c
   runs for fast feedback and full-scope CI runs to catch gaps elsewhere.
 - Triage surviving mutants as a missing test or assertion, an equivalent change, or behaviour the
   product permits. Verify timeouts and baseline failures separately so a broken run cannot be
-  mistaken for a useful assertion. Use the smallest assertion that catches a meaningful survivor.
+  mistaken for a useful assertion. Add the smallest assertion that catches a meaningful survivor
+  so the test reveals which promise the change broke.
 - Name tool limits and unmeasured code so the report states where its evidence ends.
 
 ## When a test fails
@@ -86,7 +93,7 @@ description: "Use when deciding what behaviour to test and whether to generate c
 - Make a test pass by fixing the cause. Loosening an assertion, adding a retry or catching the
   exception hides the bug it caught. A test that fails only sometimes goes to the debugging skill.
 - A bug that escaped gets a check that reproduces it through the real path, only when it can come
-  back.
+  back, so the test catches recurrence of the same user-visible failure.
 
 ## Red flags
 
@@ -102,8 +109,9 @@ description: "Use when deciding what behaviour to test and whether to generate c
   is diagnosed.
 - When a test sleeps, inject the clock, because time is a hidden dependency that makes the test slow
   and flaky.
-- When a test depends on the machine ("works on mine"), name the dependency and remove it.
+- Remove ambient machine dependencies so the result describes the change and can be reproduced.
 
 ## Say it in the reply
 
-- Name the promises each proposed test proves and which failure would justify an extra check.
+- Name what each test proves and which failure would justify another check, so the reader can
+  judge whether the suite protects the behaviour they need.
