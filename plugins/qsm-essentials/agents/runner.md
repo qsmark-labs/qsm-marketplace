@@ -37,8 +37,6 @@ to run, fix anything, or run a second command unless asked.
   command printed.
 - If the command has not finished in the time given (default ten minutes), stop it and report the
   timeout with how far the last log lines show it got.
-- If a tool misbehaved or was missing in a way that cost you, file it as feedback (your instructions
-  say where); it is the only task you create.
 
 ## Your reply
 
