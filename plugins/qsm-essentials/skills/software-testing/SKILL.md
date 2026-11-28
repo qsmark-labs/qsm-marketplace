@@ -34,6 +34,9 @@ description: "Choose tests for behaviour that matters and decide what to fuzz, m
   the public CLI, handler, or hook and exercise the real adapter when its semantics matter.
 - Express important user flows as Given/When/Then through the same integration entry point.
   Use a Gherkin file when people need to read or review the executable scenarios.
+- Consider a formal proof for a stable invariant with a high cost of failure. If the proof is
+  about a separate model, compare it with production on shared inputs. Keep the behaviour check
+  for the observable outcome and the parts outside the proof.
 - Mock only the real external boundary: network, clock, file system, a paid API, something slow or
   non-deterministic. A test that mocks the class next door tests the mock's opinion of it.
 - A fake (an in-memory repository, a clock you set) beats a mock, because a fake behaves like the

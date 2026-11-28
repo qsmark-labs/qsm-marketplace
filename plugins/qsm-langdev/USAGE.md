@@ -41,3 +41,41 @@ Projects own their test commands and CI jobs. Pick the stack for the language be
   verify that a known mutation in that child reaches the tests and fails a meaningful assertion.
 - Keep the normal suite fast with bounded generated cases. Put longer fuzz campaigns and full
   mutation runs in separate CI jobs. Keep failures replayable.
+
+### Gherkin scenarios and Bend 2 laws
+
+- Use a named integration test for developer-owned behaviour. Use Gherkin when people review the
+  examples together. The step definitions drive the public interface and assert what a user sees.
+  [Gherkin reference](https://cucumber.io/docs/gherkin/reference/)
+- Consider Bend 2 for a pure rule with a stable invariant and a clear benefit from proving it for
+  every input. Put the claim in `LAWS.bend` and its proof in `PROOF.bend`. Run
+  `bend PROOF.bend --verdict` and require all proofs to check. The verdict checks translated Bend
+  terms, so keep the claim and its assumptions reviewable.
+  [Bend guide](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
+- Keep a scenario through the real entry point for wiring, external effects, and failure handling.
+  A proof of a separate model establishes the model's law. Compare the model's output with the
+  production output on the same generated inputs to check that the two agree on those inputs.
+
+#### A small Langdev pilot
+
+Start with one rule already covered by Langdev's comparison tests. If a finding is fixed in one
+file and a new one appears in another, the tree is worse even when the total stays equal.
+
+1. Keep one behaviour scenario for that outcome through `qsm-langdev check`. Given a baseline
+   with a finding in `a.ts`, when a change removes it and adds a finding in `b.ts`, then the check
+   reports the regression and names `b.ts`. Write it in Gherkin if the example has readers there.
+2. Model the pure rule over measured finding counts keyed by finding identity and normalized
+   paths. State the law that any key whose count rises contributes a new finding. Keep Git,
+   checker processes, and the handling of missing or failed measurements at the CLI boundary.
+3. For an experimental Bun oracle, emit the pure Bend model as an ES module with
+   `bend comparator.bend -o comparator.mjs`. Use `fast-check` to feed the model and the TypeScript
+   comparison the same before/after counts. Compare the verdict and newly added finding counts.
+   Start with identity paths and cover path renames at the integration boundary.
+4. Verify three failures before adopting it. Change the law's implementation and confirm the
+   proof rejects it. Change the TypeScript comparison to use totals only and confirm the parity
+   test fails. Break the CLI's reporting and confirm the behaviour scenario fails.
+
+The existing runner owns mutation and coverage of the host code, including any adapter. Add a
+proof job only if the chosen law earns the toolchain cost. If Bend later owns the actual pure
+production rule, its proof can replace example tests that only restate that law. The public
+scenario still checks that the application calls the rule and reports the result.
