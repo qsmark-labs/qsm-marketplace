@@ -1,6 +1,6 @@
 ---
 name: software-testing
-description: "Choose tests for behaviour that matters and decide what to fuzz, mutate, or check with coverage. Triggers: what should I test, unit or integration, behaviour testing, fuzz tests, property-based testing, surviving mutants, coverage gaps, co testovat, návrh testů. Test syntax belongs to the language skill."
+description: "Use when deciding what behaviour to test and whether to generate cases, measure coverage, run mutants or prove a law. Triggers: design test cases, what should I test, how do I test this, unit or integration, mock or real, edge cases, boundary, coverage target, behaviour testing, fuzz tests, surviving mutants, co testovat, návrh testů. Test syntax belongs to the language skill."
 ---
 
 # Software testing
@@ -29,9 +29,10 @@ description: "Choose tests for behaviour that matters and decide what to fuzz, m
 
 ## Choosing the level
 
-- Use a unit test for an isolated rule such as parsing, validation, or a state transition.
-- Use an integration test for a promise that depends on pieces working together. Enter through
-  the public CLI, handler, or hook and exercise the real adapter when its semantics matter.
+- Start with the real flow through the public CLI, handler, or hook. Use an integration test
+  when the result depends on pieces or adapters working together.
+- Use a unit test for an isolated rule the real flow cannot exercise cheaply, such as the many
+  boundaries of a parser or state transition.
 - Express important user flows as Given/When/Then through the same integration entry point.
   Use a Gherkin file when people need to read or review the executable scenarios.
 - Consider a formal proof for a stable invariant with a high cost of failure. If the proof is
@@ -54,7 +55,7 @@ description: "Choose tests for behaviour that matters and decide what to fuzz, m
   the implementation.
 - Each test sets up what it needs, cleans what it made, and does not depend on order.
 
-## Generate inputs at both levels
+## Generate inputs where the invariant lives
 
 - For every unit and integration case, ask which input or state can vary and what must hold.
   Generate those variations once per invariant at the level that owns it. Keep a fixed example
@@ -74,8 +75,7 @@ description: "Choose tests for behaviour that matters and decide what to fuzz, m
 - Triage surviving mutants as a missing test or assertion, an equivalent change, or behaviour the
   product permits. Check timeouts and failing baselines before drawing conclusions. Use the
   smallest observable assertion that catches a meaningful survivor.
-- Name tool limits or unmeasured code when reporting results. Use the Langdev testing guide for
-  the language's tools.
+- Name tool limits or unmeasured code when reporting results.
 
 ## When a test fails
 
@@ -101,8 +101,3 @@ description: "Choose tests for behaviour that matters and decide what to fuzz, m
 - When a test sleeps, inject the clock, because time is a hidden dependency that makes the test slow
   and flaky.
 - When a test depends on the machine ("works on mine"), name the dependency and remove it.
-
-## Say it in the reply
-
-List the promises covered and the ones left out, one line each: "Covered: empty list, one item,
-duplicate id. Not covered: concurrent insert." The user checks the second list.
