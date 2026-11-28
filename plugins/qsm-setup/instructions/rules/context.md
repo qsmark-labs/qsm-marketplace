@@ -35,4 +35,4 @@ Use an agent only for independent work that runs in parallel, or for output too 
 context. Fewer agents with more work each. Every agent names its model: haiku by default, sonnet
 for a review or a multi-step change, opus only for one large end-to-end job. An agent that edits
 works in its own worktree and never pushes, merges or deletes; the main agent merges or deletes
-its branch before the turn ends.
+its branch and removes its worktree before the turn ends.

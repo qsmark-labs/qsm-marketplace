@@ -70,10 +70,10 @@ export function guideText(stage: Stage): string {
 /** The one line every prompt carries, so the main chat always knows where it stands. */
 export function reminderText(step: StageStep | undefined, now: number): string {
   if (step === undefined) {
-    return "qsm stage: not said yet. Call the stage tool when you move.";
+    return "qsm stage: not said yet.";
   }
   const note = step.why === "" ? "" : `, ${step.why}`;
-  return `qsm stage: ${step.stage} (${seconds(now - step.at)}${note}); next ${GUIDE[step.stage].next}. Call the stage tool when you move.`;
+  return `qsm stage: ${step.stage} (${seconds(now - step.at)}${note}); next ${GUIDE[step.stage].next}.`;
 }
 
 /** A duration said short: `42s`, `3m05s`. */

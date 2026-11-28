@@ -377,6 +377,15 @@ only when the person asks for it.
 - **THEN** the system SHALL replace only that block by default and SHALL
   NOT touch the rest of the file
 
+### Requirement: Setup asks before each fix
+
+The guided flow SHALL ask for each doctor fix on its own and apply it only after the person's yes.
+
+#### Scenario: Doctor reports two fixes
+
+- **WHEN** doctor reports two FAIL lines, each with its fix
+- **THEN** the flow SHALL ask for each fix on its own and change nothing before its yes
+
 ### Requirement: An install ends by offering the usage review
 
 `qsm-setup install` SHALL print one offer of the usage review as the last line of its human output:

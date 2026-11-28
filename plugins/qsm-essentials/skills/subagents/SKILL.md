@@ -7,8 +7,8 @@ description: "Use before handing work to agents, in parallel or one by one, and 
 
 A worker takes one bounded task, returns a briefing and ends, so the main agent's context is not
 filled with diffs and logs. It costs tokens of its own, starts with none of your conversation, and
-what it returns is its belief, not proof. Which agents exist and what is too small to dispatch are
-in the context rule ("Agents").
+what it returns is its belief, not proof. When an agent is worth it is in the context rule
+("Agents").
 
 ## Dispatch
 
