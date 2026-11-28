@@ -59,7 +59,8 @@ spec-apply as the next step only after the person's yes, because the code does n
 Triggered by a request to implement, apply, or start coding an apply-ready change, spec-apply SHALL
 select either inline execution proven by a real run of each scenario, or contract-bound subagent
 execution, SHALL track the progress by ticking tasks.md only, and SHALL mark a line complete only
-once its code and its verification evidence both exist. When every line is ticked it SHALL name
+once its code and its verification evidence both exist. The same check failing a fourth time
+SHALL stop the run with a report. When every line is ticked it SHALL name
 review and push by the git rule as the next steps, not archive.
 
 #### Scenario: Code without verification
