@@ -27,7 +27,8 @@
 
 ## After the work
 
-Done means the run happened and you read its output. Label a claim measured, inferred or unknown.
+Done means the run happened and you read its output; an epic closes only after its criteria
+ran end to end. Label a claim measured, inferred or unknown.
 
 ## Agents
 
