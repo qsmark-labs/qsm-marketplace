@@ -88,20 +88,5 @@ a backslash needs no doubling, and keep each keyword lower-case.
 
 Run a real check before saying done: in a scratch directory stage a file holding one of the
 approved names and run `gitleaks git --staged --config <file> --no-banner --redact`; it must report
-the rule. A rule that never fires is worse than none, because the person trusts it.
-
-## Red flags
-
-- When a candidate comes from a transcript you have not counted, count it before proposing it,
-  because an uncounted name may be one mention and not worth a rule.
-- When the file would land inside a repository, stop and use the config path above, because a
-  committed list is the leak itself.
-- When a proposed regex matches a common word, add context or drop it, because a noisy rule gets
-  the whole gate bypassed.
-- When you are about to print a matched line to justify a row, print the count instead, because
-  the line may carry what the list is there to keep out.
-
-## Say it in the reply
-
-The path written, the number of rules and their ids, the sources searched, and the result of the
-one real check. Say plainly what you did not look at.
+the rule. A rule that never fires is worse than none, because the person trusts it. Say in the
+reply the path written, the rule ids, and what you did not look at.

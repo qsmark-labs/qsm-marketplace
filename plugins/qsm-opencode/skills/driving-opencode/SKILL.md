@@ -105,18 +105,6 @@ automatic approval. Missing credentials are a blocker, not a reason to read toke
 - Stop only the worker you started and close only its tmux session. Keep its logs and workspace
   until review is finished; remove your temporary workspace through the owning worktree tool.
   An interrupted or failed run returns its partial state, not a silent fresh restart.
-
-## Red flags
-
-- When a handoff names no model or acceptance check, fill the contract before starting: the
-  worker otherwise decides cost or completion for the person.
-- When the latest session looks convenient, use the recorded ID: recency is not ownership.
-- When the worker says done but the check fails, report the failure: its confidence is not proof.
-- When a native subagent is enough, use the subagents skill: an external harness adds a process,
-  credentials and a second session to supervise.
-
-## Say it in the reply
-
-Name the workspace, selected model, worker session and log paths. State complete, blocked or
-partial; distinguish worker-reported, independently verified and integrated work. For an
-interactive worker include the tmux attach command and whether your worker is still running.
+- Report the workspace, model, session and log paths, and for an interactive worker the tmux attach
+  command. State complete, blocked or partial, and keep worker-reported, verified and integrated
+  work apart: a worker that says done while its check fails is reported as failed.
