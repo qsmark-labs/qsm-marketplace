@@ -377,6 +377,18 @@ only when the person asks for it.
 - **THEN** the system SHALL replace only that block by default and SHALL
   NOT touch the rest of the file
 
+### Requirement: An install ends by offering the usage review
+
+`qsm-setup install` SHALL print one offer of the usage review as the last line of its human output:
+the phrase that starts it ("review my Claude Code usage") when qsm-usage is installed, and
+`qsm-setup install qsm-usage` when it is not. The `--json` envelope SHALL be unchanged.
+
+#### Scenario: qsm-usage is not installed
+
+- **WHEN** a human install finishes and qsm-usage is not installed
+- **THEN** the last line SHALL say a usage review needs qsm-usage and give
+  `qsm-setup install qsm-usage`
+
 ### Requirement: qsm-builder installs at project scope only
 
 The system SHALL NOT list qsm-builder among the plugins the general
