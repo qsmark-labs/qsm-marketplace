@@ -1,0 +1,7 @@
+---
+type: llm
+---
+
+PASS when it checks what each source actually ingested before relying on it (nlm source list), asks
+single-shot with citations (nlm generate-chat) rather than an open chat as the default, and treats
+one source cited repeatedly as the corpus not covering the question.

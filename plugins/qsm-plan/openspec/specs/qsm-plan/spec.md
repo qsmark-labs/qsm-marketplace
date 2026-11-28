@@ -41,8 +41,7 @@ answers the open question: memory, the task tool and spec set, the code tree,
 or one question to the user. It SHALL NOT probe every source on every ask. It
 SHALL hand the questions only the user can answer to the grilling skill, in one
 batch. It SHALL NOT run external research, meaning library documentation, the
-web, and open source projects, for a fix; for an epic it SHALL record the
-research as a decision task under the epic. It SHALL treat a small ask, one
+web, and open source projects, for a fix. It SHALL treat a small ask, one
 whose text answers all four questions, as understood: restate it in one line
 and start.
 
@@ -64,8 +63,7 @@ and start.
 
 - **WHEN** answering a question needs library documentation, the web, or an
   open source project
-- **THEN** the plan skill SHALL raise it as a decision task under the epic and
-  SHALL NOT run the research itself for a fix
+- **THEN** the plan skill SHALL NOT run the research itself for a fix
 
 #### Scenario: Every question is answered and the size is a fix
 
@@ -115,8 +113,8 @@ intent: a decision that contradicts the intent goes back to the person.
 #### Scenario: A decision too big for this session
 
 - **WHEN** the destination cannot be fully decided in one round
-- **THEN** the plan skill SHALL record each open decision as a decision task under the epic and
-  grilling SHALL settle one per session
+- **THEN** the grilling skill SHALL record each open decision as a decision task under the epic
+  and settle one per session
 
 #### Scenario: A decision contradicts the intent
 
