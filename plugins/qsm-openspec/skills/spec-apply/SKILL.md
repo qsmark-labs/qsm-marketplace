@@ -27,7 +27,8 @@ Work inline. Subagents only for disjoint, fully decided tasks.
 
 1. **Smallest change that does the task.**
 2. **Run the delta spec's scenario the way the user meets it** and read the output.
-3. **Tick the line in tasks.md** after its proof ran.
+3. **Tick the line in tasks.md** only after its check ran. The same check failing a fourth time:
+   stop and report.
 
 ## When the plan stops being true
 

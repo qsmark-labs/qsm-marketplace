@@ -18,6 +18,9 @@ A silent successful run is not written, so a hook with no entries has "no timing
 size, with fewer reminder rows than the transcript: a reminder the engine adds to a request after
 the first of a turn is in no message, so the ledger never saw it.
 
+Run a hook command yourself only when it is plainly read-only and the person agrees, with a
+timeout.
+
 ## Slow and timing out
 
 Per hook and event, the typical run and the worst. Warn above 2 s typical on `PreToolUse`,

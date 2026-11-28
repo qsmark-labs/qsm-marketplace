@@ -54,7 +54,8 @@ came for it.
 
 ## Report
 
-Say which lenses you swept and what you did not run, and when the change is too big for one
-reader, say so. Then `## Standards` and `## Spec` with the findings, then the verdict as a count.
+Say which lenses you swept, what you did not run, and when the pass was shallow; when the change
+is too big for one reader, say so. Then `## Standards` and `## Spec` with the findings, then the
+verdict as a count.
 Do not pad an empty review: nothing found on a small correct change is the right answer. End on
 this text, not on a tool call.

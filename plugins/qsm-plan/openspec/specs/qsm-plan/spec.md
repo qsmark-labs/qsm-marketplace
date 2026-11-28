@@ -4,22 +4,20 @@
 
 qsm-plan is the single entry point for planning work of any size, from a one-commit fix to an
 epic that spans sessions. It carries one flow: a business request, grilling into an epic, a plan
-that splits the epic into tasks with their specs, and a final test-it task.
+that splits the epic into pieces.
 
 ## Requirements
 
-### Requirement: The flow runs from business request to a closed epic
+### Requirement: The flow runs from business request to a split epic
 
-The flow SHALL have these steps, each handed on by name: the business request, grilling, plan,
-the spec change per task, apply, review, push, archive. The business request is the first
-messages of a conversation, before an intent exists, and SHALL NOT be stored apart; the session
-archive holds it. Grilling works at the product owner's level (what the work does, how it
-behaves, how it looks) and ends in an epic whose description holds the intent of the work and its
-acceptance criteria, behind the person's yes. Plan works at the tech lead's level: it splits the
-epic into pieces and hands each piece to the spec tool as one spec change with one task, behind
-the person's yes to the spec. Developer-level steps (the breakdown in a change's tasks.md, code)
-belong to the spec tool's skills and are gated there. "Intent" SHALL mean only the intent of a
-piece of work, held by its epic.
+The flow SHALL have these steps, each handed on by name: the business request, grilling, plan.
+The business request is the first messages of a conversation, before an intent exists, and SHALL
+NOT be stored apart; the session archive holds it. Grilling works at the product owner's level
+(what the work does, how it behaves, how it looks) and ends in an epic whose description holds the
+intent of the work and its acceptance criteria, behind the person's yes. Plan works at the tech
+lead's level: it splits the epic into demoable pieces and shows them to the person, who decides
+which piece gets a spec. Developer-level steps (the breakdown in a change's tasks.md, code) belong
+to the spec tool's skills. "Intent" SHALL mean only the intent of a piece of work, held by its epic.
 
 #### Scenario: A business request becomes an epic
 
@@ -31,8 +29,7 @@ piece of work, held by its epic.
 #### Scenario: The epic is split only after it exists
 
 - **WHEN** an epic with its intent and acceptance criteria exists and the person asks to plan it
-- **THEN** the plan skill SHALL split it into pieces and hand each piece to the spec tool, and
-  SHALL NOT create a task before the spec for it is written
+- **THEN** the plan skill SHALL split it into pieces and show them to the person before any code
 
 ### Requirement: The plan skill takes the ask in before it sizes it
 
@@ -44,8 +41,7 @@ answers the open question: memory, the task tool and spec set, the code tree,
 or one question to the user. It SHALL NOT probe every source on every ask. It
 SHALL hand the questions only the user can answer to the grilling skill, in one
 batch. It SHALL NOT run external research, meaning library documentation, the
-web, and open source projects, for a fix; for an epic it SHALL record the
-research as a decision task under the epic. It SHALL treat a small ask, one
+web, and open source projects, for a fix. It SHALL treat a small ask, one
 whose text answers all four questions, as understood: restate it in one line
 and start.
 
@@ -67,8 +63,7 @@ and start.
 
 - **WHEN** answering a question needs library documentation, the web, or an
   open source project
-- **THEN** the plan skill SHALL raise it as a decision task under the epic and
-  SHALL NOT run the research itself for a fix
+- **THEN** the plan skill SHALL NOT run the research itself for a fix
 
 #### Scenario: Every question is answered and the size is a fix
 
@@ -118,8 +113,8 @@ intent: a decision that contradicts the intent goes back to the person.
 #### Scenario: A decision too big for this session
 
 - **WHEN** the destination cannot be fully decided in one round
-- **THEN** the plan skill SHALL record each open decision as a decision task under the epic and
-  grilling SHALL settle one per session
+- **THEN** the grilling skill SHALL record each open decision as a decision task under the epic
+  and settle one per session
 
 #### Scenario: A decision contradicts the intent
 
@@ -183,18 +178,10 @@ test run, or other criterion the person did not ask for.
 - **THEN** the grilling skill SHALL ask for the person's yes to the intent and the acceptance
   criteria, and SHALL write the epic only after it
 
-### Requirement: Every epic has acceptance criteria and a test-it task
+### Requirement: An epic is split only with acceptance criteria
 
-The plan skill SHALL ensure an epic carries acceptance criteria written by grilling, and SHALL
-add a final task to the epic, test-it, that runs the real path end to end and checks every
-criterion. The epic SHALL close only when all its tasks are done, every acceptance criterion
-holds, the test-it task passed, and the work is pushed after review; the spec tool's archive
-skill checks this rule.
-
-#### Scenario: An epic is split
-
-- **WHEN** the plan skill splits an epic into tasks
-- **THEN** the set SHALL include a test-it task that depends on the others
+The plan skill SHALL split only an epic whose description holds acceptance criteria written by
+grilling.
 
 #### Scenario: An epic has no acceptance criteria
 
@@ -227,28 +214,3 @@ hand-off by name is not a dependency.
 
 - **WHEN** qsm-plan is installed
 - **THEN** `claude plugin install` installs `qsm-tasks` and `qsm-openspec` with it
-
-### Requirement: Architectural work compares approaches before it is split
-
-The plan skill SHALL, when an epic restructures how parts fit together, put two or three
-distinct approaches in front of the user, each with its trade-offs and one of
-them recommended, and SHALL NOT split the epic until the user has picked one. It SHALL NOT
-compare approaches for a fix or for an epic that adds a bounded feature.
-
-#### Scenario: An architectural ask
-
-- **WHEN** the epic restructures how parts fit together
-- **THEN** the plan skill SHALL present two or three distinct approaches with
-  their trade-offs and one recommendation, and SHALL record the picked approach
-  as a settled decision handed on
-
-#### Scenario: A bounded feature
-
-- **WHEN** the epic adds a bounded feature
-- **THEN** the plan skill SHALL skip the approaches step and split the epic
-
-#### Scenario: The user rejects every approach
-
-- **WHEN** the user picks none of the presented approaches
-- **THEN** the plan skill SHALL return to the grilling skill and SHALL NOT
-  invent a further approach on its own

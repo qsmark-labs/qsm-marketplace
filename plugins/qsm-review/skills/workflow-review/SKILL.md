@@ -20,6 +20,8 @@ and you do not change the code. Answering and resolving threads is the review-th
 - Check auth first with the forge bin's status verb. On failure name the forge and the sign-in
   command and stop, because the run is long.
 - Dry run if the caller says so: same work, reported in the session, nothing posted.
+- A scheduled rerun of a run already posted skips the run when threads still wait on the author;
+  a rerun the caller asks for proceeds.
 
 ## Run
 

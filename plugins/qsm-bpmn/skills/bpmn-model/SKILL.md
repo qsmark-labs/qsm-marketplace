@@ -54,12 +54,14 @@ Analytic sub-class only, read by business people:
 4. `qsm-bpmn render <copy>`, then look at each changed picture (rasterise it and read the image). A
    cut label, two shapes on each other or a flow through a step goes back to step 1.
 5. `qsm-bpmn paths <copy> --specs openspec/`. Every cover path of a changed process needs a scenario
-   that cites its id. When all of it is clean, write the copy into `models/<project>.bpmn`.
-6. `qsm-bpmn render` writes the pictures beside the graph, and `qsm-bpmn render --check` runs
+   that cites its id.
+6. Hand the changed pictures to the `model-reviewer` agent; write into `models/<project>.bpmn` only
+   a draft that passed lint with no finding.
+7. `qsm-bpmn render` writes the pictures beside the graph, and `qsm-bpmn render --check` runs
    before every commit: a stale picture is a lie in the tree. When `render` refuses a picture whose
    layout measure grew, restructure the graph or ask the owner; `--accept <measure>` is the
    owner's to type, never yours.
-7. `qsm-bpmn pages` writes `.qsm/bpmn/bpmn.html`; the owner opens it in a browser. When he says the
+8. `qsm-bpmn pages` writes `.qsm/bpmn/bpmn.html`; the owner opens it in a browser. When he says the
    picture does not say what he wants, his words go back to step 2.
 
 Commit the graph with its pictures.
