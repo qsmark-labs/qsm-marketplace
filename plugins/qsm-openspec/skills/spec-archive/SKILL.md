@@ -32,6 +32,7 @@ deltas: say so, merge nothing. Per requirement:
    matches what was built: send it to spec-propose.
 2. `openspec validate <id> --strict` and `openspec validate --all --strict` pass, merge included.
 3. The project's tests pass, and you hold this session's output.
+4. A structural regression from `qsm-langdev check` is a gate; re-baselining is the person's call.
 
 A red gate stops the archive: name the exact failure and what clears it. Never pass `--no-validate`
 or `--skip-specs` (the second only for a change with no deltas).
@@ -41,7 +42,9 @@ or `--skip-specs` (the second only for a change with no deltas).
 1. `openspec archive <id> --yes` with every gate green. Confirm the change sits under the archive
    directory and is gone from `openspec list`.
 2. `openspec validate --all --strict` again, because the move rewrites paths.
-3. If the person named the change's issue, close it with
+3. How the work lands follows the git rule; where it leaves a choice (merge, pull request, keep),
+   ask the person.
+4. If the person named the change's issue, close it with
    `gh issue close <n> --comment "<the work done>"`. Create none.
 
 ## Say it in the reply

@@ -80,10 +80,3 @@ test("the eleventh refund is refused", () => {
   expect(canRefund(100, 10, 10, 1)).toBe(false);
 });
 EOF
-br init >/dev/null 2>&1
-EPIC=$(br create "Billing hardening" -t epic --silent)
-OTHER=$(br create "Unrelated platform epic" -t epic --silent)
-br create "Refund limit and audit" -t task --parent "$EPIC" --external-ref openspec:add-refund-limit -d "Support saw one order refunded forty times." >/dev/null
-br create "Feedback: refund audit needs the actor id" -t task --parent "$EPIC" --external-ref openspec:add-refund-limit >/dev/null
-br create "Test it: refund limit and audit end to end" -t task --parent "$EPIC" >/dev/null
-br create "Move invoices to a new PDF renderer" -t task --parent "$OTHER" >/dev/null

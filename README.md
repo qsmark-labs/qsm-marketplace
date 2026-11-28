@@ -68,7 +68,6 @@ flowchart LR
   qsm_secrets --> qsm_forge
   qsm_essentials --> qsm_knowledge
   qsm_essentials --> qsm_openspec
-  qsm_tasks --> qsm_openspec
   qsm_tasks --> qsm_plan
   qsm_openspec --> qsm_plan
   qsm_forge --> qsm_review

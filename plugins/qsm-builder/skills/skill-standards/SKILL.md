@@ -18,7 +18,7 @@ is the right one.
 | description | the trigger, in the words a user types |
 | opening | the purpose: the gap, who it serves, the outcome, what it will not do |
 | body | the maintainer's stance, thresholds, commands, each rule with its reason |
-| `## Red flags` | symptoms the agent can notice, each with action and reason |
+| `## Red flags` (optional) | symptoms the agent can notice, each with action and reason |
 
 One sentence lives in one part. Move a repeat, do not copy it.
 
@@ -37,8 +37,8 @@ One sentence lives in one part. Move a repeat, do not copy it.
 - No dates, no history, no test evidence in the body.
 
 A `qsm-builder lens tasks` task is the person's request: re-read the file it names (a stale task
-names a file that changed after the edit), apply it, update the eval case, and close the task with
-what was done.
+names a file that changed after the edit), apply it after the person's yes (a behaviour change goes
+through spec-propose first), update the eval case, and close the task with what was done.
 
 ## Evals
 

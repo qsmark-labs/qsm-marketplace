@@ -87,8 +87,7 @@ The plugin SHALL offer a skill, add-lib, for code that is about to go into root 
 `lib/fixtures/`. It SHALL accept a new export only in the change that deletes at least two plugin
 copies of it, SHALL require a helper a plugin could copy to be registered with the private-helper
 gate and in the AGENTS.md layout, and SHALL keep `lib/` free of plugin names, plugin imports and
-npm packages. It SHALL define done as the repository gates, and a shortstat whose deletions exceed
-its additions.
+npm packages. It SHALL define done as the repository gates.
 
 #### Scenario: A helper with one consumer
 
@@ -99,7 +98,7 @@ its additions.
 
 - **WHEN** two plugins each define the same helper
 - **THEN** the skill SHALL move it to `lib/`, delete both copies, register it with the
-  private-helper gate and the layout, and show the shortstat
+  private-helper gate and the layout
 
 ### Requirement: Skill authoring standards
 
@@ -107,8 +106,8 @@ The plugin SHALL offer a skill that states the quality bar for any prompt
 written here, a skill, an agent or a command. A skill SHALL open with its
 purpose (the gap, who it serves, the outcome, what is out of scope), carry a
 description under 1,024 characters that names when it triggers and
-disambiguates it from neighbouring skills, give each rule its reason, and end
-with a Red flags section, with each sentence in exactly one of the body or Red
+disambiguates it from neighbouring skills, and give each rule its reason; a skill
+may end with a Red flags section, with each sentence in exactly one of the body or Red
 flags. A skill SHALL stay under the
 size cap, hold one subject, and carry no references directory.
 

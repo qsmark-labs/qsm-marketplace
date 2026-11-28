@@ -17,6 +17,8 @@ only the plugin around them.
    place. Say whether its Why it exists still holds (if not, the request is a new plugin), add the
    requirement and scenario to its spec, then build the part with add-tool, add-hook or
    add-skill; Done means below still holds.
+   A `qsm-builder lens tasks` task of kind new: show the person what you found and build after
+   their yes.
 2. Write the README's `## Why it exists`, then the spec through `qsm-openspec` `spec-propose`.
 3. Create `.claude-plugin/plugin.json` and list the plugin in `.claude-plugin/marketplace.json`.
 4. Add `scripts/install.ts` when the plugin ships a bin or anything compiled, and
@@ -70,4 +72,5 @@ mise exec -- bun run typecheck
 mise exec -- bun test --parallel ./ ./.gates
 ```
 
-Then `bun run test:hooks` when it has hooks, and one real run of each new verb.
+Then `bun run test:hooks` when it has hooks, and one real run of each new verb. Then land by the git
+rule.

@@ -50,6 +50,8 @@ Every command exits 0, as `mise exec -- ...`:
 - `bun run typecheck`
 - `bun test --parallel ./ ./.gates`
 
+Then land by the git rule.
+
 ## Red flags
 
 - When the description is written after the body, rewrite it from what users type, because the

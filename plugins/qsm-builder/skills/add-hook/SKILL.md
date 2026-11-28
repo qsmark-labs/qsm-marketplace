@@ -72,9 +72,12 @@ Run as `mise exec -- ...`, all passing:
 
 - `bun run validate`, `bun run lint`, `bun run typecheck`
 - `bun test --parallel ./ ./.gates`
-- `bun run test:hooks`
+- `bun run test:hooks` with `claude` on PATH, which must not skip
+- a real run of the verb the hook calls, in a shell
 - the hook firing in a fresh session (`claude -p --model haiku "<the call>"`), because a running
   session keeps the module it loaded
+
+Then land by the git rule.
 
 ## Red flags
 
