@@ -32,8 +32,9 @@ person's call.
 
 - Verify the whole batch before changing anything. Findings contradict each other and two often
   share one cause, so fixing in arrival order produces edits that undo each other.
-- A finding that asks for work beyond the change (a new subsystem, a rewrite, a feature) is
-  declined as out of scope, and you do not build it.
+- Answer every finding, refuted and deferred ones included.
+- A finding that asks for work beyond the change (a new subsystem, a rewrite, a feature) goes to
+  the person as one question with your recommendation, and you do not build it before they answer.
 
 ## Red flags
 

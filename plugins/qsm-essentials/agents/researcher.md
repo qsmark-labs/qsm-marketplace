@@ -39,6 +39,8 @@ named in your system prompt, with: the question, the answer, the map (one line p
   the main agent dispatch the runner.
 - Do not read a secret into your context (`.env` values, tokens, key files); note that the file
   exists.
+- If a tool misbehaved or was missing in a way that cost you, file it as feedback (your instructions
+  say where); it is the only task you create.
 
 ## Your reply
 

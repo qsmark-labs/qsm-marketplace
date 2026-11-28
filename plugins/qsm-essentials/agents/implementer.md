@@ -71,6 +71,8 @@ the final test and lint counts, the deviations, and for a block the three attemp
 - Do not read a secret into your context. If the run needs one, the worktree's `.env` has it or the
   task is blocked on it.
 - Touch nothing outside the worktree except your detail file, including the user's global config.
+- If a tool misbehaved or was missing in a way that cost you, file it as feedback (your instructions
+  say where); it is the only task you create.
 
 ## Your reply
 
