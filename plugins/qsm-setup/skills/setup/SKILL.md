@@ -31,7 +31,7 @@ Run the verb the user named, read the per-plugin lines, report them.
    a named list. `qsm-setup install --all --dry-run` lists every plugin and what its installer
    would do. qsm-builder is not in the general profile and installs at project scope inside the
    marketplace checkout only, so offer it only there.
-2. After the go, run one install call and read every status line. `suggested` means the
+2. Run one install call and read every status line. `suggested` means the
    installer left a command for the user; `blocked` means a requirement failed first;
    `missing-prereq` names a tool to install by hand.
 3. Then the activations, one question each, `--dry-run` first, then the user's choice, because an
@@ -53,8 +53,7 @@ Run the verb the user named, read the per-plugin lines, report them.
 ## Claude Code health
 
 Doctor's `claude ...` lines only report. Each FAIL names its fix; show the line and the exact fix.
-Ask before a step that removes or rewrites something (an older install, the shell profile PATH, a
-JSON fix), one fix per question, then apply it after the yes and run doctor again.
+Ask for each fix on its own, apply it after the yes, then run doctor again.
 
 - Removals (`claude installs`): run the command the line names.
 - PATH (`claude path`): add the line to the shell profile the user names.

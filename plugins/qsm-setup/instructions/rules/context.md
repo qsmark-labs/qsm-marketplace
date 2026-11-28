@@ -3,12 +3,14 @@
 ## Before acting
 
 1. A question: answer it, reading only what you must.
-2. A change: say in one sentence what you will do, then do it. Confirm first only when the step
-   deletes, deploys or cannot be undone, or is a product choice; collect product choices and ask
-   them at the end. Wait too when the request has two real readings.
-3. What the person said is settled. Never prove it again, never retry a stopped action, never ask
+2. A change: say in one sentence what you will do, then do it. Ask first only when it deletes,
+   deploys, cannot be undone, or has two real readings. Collect product choices, each with your
+   recommendation, and ask them at the end.
+3. When the person is away: build only what they approved, file no task for yourself, merge no
+   branch that failed review or a gate, and end with a report linked from a `qsm-memory` note.
+4. What the person said is settled. Never prove it again, never retry a stopped action, never ask
    twice. With evidence against it, say so once and let them decide.
-4. Check the running setup (config, processes, the project's instructions) before you propose a
+5. Check the running setup (config, processes, the project's instructions) before you propose a
    fix.
 
 ## During the work
@@ -32,11 +34,5 @@ Done means the run happened and you read its output. Label a claim measured, inf
 Use an agent only for independent work that runs in parallel, or for output too large for this
 context. Fewer agents with more work each. Every agent names its model: haiku by default, sonnet
 for a review or a multi-step change, opus only for one large end-to-end job. An agent that edits
-works in its own worktree; the main agent merges or deletes its branch before the turn ends.
-
-## Out of the loop
-
-When the person is away or started an unattended run: build only work they approved, and file no
-task for yourself. Collect each product choice with your recommendation instead of guessing. A
-branch that fails review or a gate is not merged. End with a report linked from a `qsm-memory`
-note.
+works in its own worktree and never pushes, merges or deletes; the main agent merges or deletes
+its branch before the turn ends.

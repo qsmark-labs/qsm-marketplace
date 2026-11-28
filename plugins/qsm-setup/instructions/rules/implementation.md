@@ -2,13 +2,9 @@
 
 ## First: why
 
-Answer these five before you design; a missing answer is a question for the person.
-
-1. Who is this for, and what do they do with it?
-2. What problem does it solve, and why now?
-3. What are we not doing?
-4. What exists already that does this?
-5. What must be true for it to work, and what proves it?
+Before you design, answer: who it is for and what they do with it, what problem it solves and why
+now, what we are not doing, what exists already, and what proves it works. A missing answer is a
+question for the person.
 
 ## Rules
 
