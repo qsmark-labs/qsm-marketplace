@@ -29,11 +29,11 @@ const GUIDE: Record<Stage, { does: string; next: Stage }> = {
   PLAN: { does: "settle what to build; a fix goes straight to EXECUTE", next: "EXECUTE" },
   EXECUTE: { does: "make the change", next: "VERIFY" },
   VERIFY: {
-    does: "run the real path and read its output; a failure goes back to EXECUTE",
+    does: "run the real path, lint and typecheck, and read the output; a failure goes back to EXECUTE",
     next: "LEARN",
   },
   LEARN: { does: "fix the cause of each retry and each correction where it lives", next: "CLOSE" },
-  CLOSE: { does: "close the task and push when the work is done", next: "LOAD" },
+  CLOSE: { does: "push after review, close the task when its criteria hold", next: "LOAD" },
 };
 
 // differs: hooks sandbox (the hooks module imports this file, and root lib/ is out of its reach)

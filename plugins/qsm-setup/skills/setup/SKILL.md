@@ -52,8 +52,8 @@ Run the verb the user named, read the per-plugin lines, report them.
 
 ## Claude Code health
 
-Doctor's `claude ...` lines only report. Each FAIL names its fix; show the line and the exact fix,
-apply the fix, then run doctor again.
+Doctor's `claude ...` lines only report. Each FAIL names its fix; show the line and the exact fix.
+Ask for each fix on its own, apply it after the yes, then run doctor again.
 
 - Removals (`claude installs`): run the command the line names.
 - PATH (`claude path`): add the line to the shell profile the user names.

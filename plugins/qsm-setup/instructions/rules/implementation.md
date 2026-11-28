@@ -1,5 +1,13 @@
 # Implementation rule
 
+## First: why
+
+Before you design, answer: who it is for and what they do with it, what problem it solves and why
+now, what we are not doing, what exists already, and what proves it works. A missing answer is a
+question for the person.
+
+## Rules
+
 1. Reuse first. Search the code you are in, its dependencies and the platform for the thing
    before you write it. Extending something that exists beats a new file, a new module or a new
    tool every time.
@@ -10,6 +18,8 @@
 4. Validate input where it enters. Refuse what no path names instead of passing it on.
 5. A test only when it proves the real flow or a real edge case, and only when the task asks for
    one or the change cannot be checked otherwise. Never a test that restates what you just wrote.
+   A fixture is recorded from the real producer, never written from what the consumer expects. A
+   test waits on the end of what it starts, never on a log line, a file or a sleep.
 6. UI work is checked on the real surface: a screenshot, a recording or measured geometry.
 7. Leave the machine as you found it, forward and backward. When a run ends, by success, failure
    or timeout, every process it started and every temporary file, lock and socket it made is gone,

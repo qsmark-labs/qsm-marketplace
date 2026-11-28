@@ -70,7 +70,7 @@ Each law is the short form; the skill named after it holds the detail.
 3. **Docs: `README.md` always, opening with `## Why it exists` in at most five sentences;
    `INSTALL.md` and `USAGE.md` only with a bin; `openspec/` always; nothing else prose-shaped.**
    README is everything a consumer on GitHub needs, the spec says what the plugin does, and
-   upstream behaviour gets a link (add-plugin). Which question each document answers is the table
+   upstream behaviour gets a link (add-plugin). What each document holds is the table
    in `plugins/qsm-setup/instructions/CLAUDE.md` under "Where things live".
 4. **A `SKILL.md` or agent file caps at 12 KB, aims for 8, and has no `references/`**; over the
    cap is two skills (add-skill).

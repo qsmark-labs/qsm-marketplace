@@ -47,7 +47,7 @@ export function briefOf(file: string): Brief | null {
   return {
     plugin,
     text: [
-      `${plugin} has ${open.length} open tasks from the lens and from feedback.`,
+      `${plugin} has ${open.length} open tasks from the lens and from feedback. Show the person each task and write only after their yes.`,
       ...open.slice(0, SHOWN).map(line),
       ...more,
     ].join("\n"),
