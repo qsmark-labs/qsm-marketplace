@@ -34,10 +34,10 @@ description: "Use when deciding what behaviour to test and whether to generate c
 - Use a unit test for an isolated rule the real flow cannot exercise cheaply, such as the many
   boundaries of a parser or state transition.
 - Express important user flows as Given/When/Then through the same integration entry point.
-  Use a Gherkin file when people need to read or review the executable scenarios.
+  Use a Gherkin file when shared executable examples give reviewers a common vocabulary.
 - Consider a formal proof for a stable invariant with a high cost of failure. If the proof is
-  about a separate model, compare it with production on shared inputs. Keep the behaviour check
-  for the observable outcome and the parts outside the proof.
+  about a separate model, compare it with production on shared inputs because the proof covers
+  the model. Keep the behaviour check for outcomes and effects outside its scope.
 - Mock only the real external boundary: network, clock, file system, a paid API, something slow or
   non-deterministic. A test that mocks the class next door tests the mock's opinion of it.
 - A fake (an in-memory repository, a clock you set) beats a mock, because a fake behaves like the
@@ -58,24 +58,26 @@ description: "Use when deciding what behaviour to test and whether to generate c
 ## Generate inputs where the invariant lives
 
 - For every unit and integration case, ask which input or state can vary and what must hold.
-  Generate those variations once per invariant at the level that owns it. Keep a fixed example
-  for a named decision, a regression, or a scenario with no meaningful variable input.
+  Generate those variations once where the invariant lives, so one failure has one clear owner.
+  Keep a fixed example for a named decision or regression so its expected outcome stays visible.
 - In unit tests, generate values around domain boundaries. In integration tests, vary public
   payloads, CLI arguments, initial state, or operation sequences where components can disagree.
-  Keep each generated run isolated, with bounded cases and a seed or counterexample to replay.
+  Bound the run and preserve a seed or counterexample so CI stays fast and failures are replayable.
 - For parsers and binary formats, use coverage-guided fuzzing when a target can cheaply explore
-  many paths. Keep the smallest failing input as a regression case.
+  many paths, because feedback can steer inputs into branches examples miss. Keep the smallest
+  failing input so the regression is cheap to rerun.
 
 ## Coverage and mutation
 
 - Read line and branch coverage where supported for both suites. Inspect missed paths in changed
-  code and the promises at risk. Add a test if missing that failure matters.
+  code to find missed promises, because executing a line says little about what the test asserts.
 - Mutate production rules and integration wiring. Use the relevant unit and integration suites
-  against those mutants. Put slow full-scope runs in CI and use changed-code runs for fast feedback.
+  against those mutants to see whether assertions catch a change in behaviour. Use changed-code
+  runs for fast feedback and full-scope CI runs to catch gaps elsewhere.
 - Triage surviving mutants as a missing test or assertion, an equivalent change, or behaviour the
-  product permits. Check timeouts and failing baselines before drawing conclusions. Use the
-  smallest observable assertion that catches a meaningful survivor.
-- Name tool limits or unmeasured code when reporting results.
+  product permits. Verify timeouts and baseline failures separately so a broken run cannot be
+  mistaken for a useful assertion. Use the smallest assertion that catches a meaningful survivor.
+- Name tool limits and unmeasured code so the report states where its evidence ends.
 
 ## When a test fails
 
@@ -101,3 +103,7 @@ description: "Use when deciding what behaviour to test and whether to generate c
 - When a test sleeps, inject the clock, because time is a hidden dependency that makes the test slow
   and flaky.
 - When a test depends on the machine ("works on mine"), name the dependency and remove it.
+
+## Say it in the reply
+
+- Name the promises each proposed test proves and which failure would justify an extra check.

@@ -7,6 +7,12 @@ structural checker, behind a single CLI.
 
 ## Requirements
 
+### Requirement: Projects choose their testing tools
+
+The README SHALL recommend testing tools by language for unit and integration tests, generated
+inputs, behaviour, mutation, and coverage. This guidance lives beside the per-language quality
+checks so a project can choose complementary tools. Projects own test execution and CI.
+
 ### Requirement: A check compares a reference tree against the shipped tree
 
 `check` SHALL score every selected checker against two sides: the reference, which is the last
