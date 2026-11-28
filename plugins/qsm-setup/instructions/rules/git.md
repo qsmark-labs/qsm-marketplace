@@ -7,6 +7,9 @@
    has a bot App, open it as the bot (`qsm-forge gh pr-open`). The person is the assignee and
    merges it.
 4. A task that builds on an unmerged task is a stacked pull request on that task's branch.
-5. Before the push: the project's own lint, typecheck and tests. A blocked commit means fix the
+5. Work lands in this order: local tests, `/simplify`, a review agent (never haiku), then the
+   landing. Fix every review finding that holds. Name a skipped step.
+6. A worker never pushes, merges or deletes. The main agent merges or deletes its branch.
+7. Before the push: the project's own lint, typecheck and tests. A blocked commit means fix the
    cause, never bypass the gate.
-6. Ask `gh` for `--json` when a program reads the output.
+8. Ask `gh` for `--json` when a program reads the output.

@@ -200,8 +200,8 @@ is dispatched on a web question and not on an unrelated one.
 A function hook on `agent.spawn` SHALL refuse every spawn that names no model, from the Agent tool,
 a workflow's `agent()` or a plugin, with a reason that names the tiers (haiku, sonnet, opus,
 fable); a fork is exempt, because it always runs on its parent's model. A model left out inherits
-the session's, usually the most expensive one, and the context rule says there is no case where
-that is right. A spawn that names a model SHALL have its description start with the tier in
+the session's, usually the most expensive one, and the context rule says every agent names its
+model. A spawn that names a model SHALL have its description start with the tier in
 brackets (`[sonnet] researcher: …`), unless it already starts with `[`. A `ui.render` hook on the
 transcript's `ToolUse` row of an Agent call SHALL draw the tier before the row in a colour of its
 own (haiku green, sonnet cyan, opus magenta, fable yellow), so the person tells the tiers apart at a

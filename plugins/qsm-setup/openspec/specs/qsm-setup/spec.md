@@ -377,35 +377,6 @@ only when the person asks for it.
 - **THEN** the system SHALL replace only that block by default and SHALL
   NOT touch the rest of the file
 
-### Requirement: Setup ends by offering the usage review
-
-The guided flow SHALL end, after doctor, with one offer of the usage review,
-and `qsm-setup install` SHALL print the same offer as its last line in human
-output. When qsm-usage is not installed the offer SHALL say a review session
-needs qsm-usage and give `qsm-setup install qsm-usage`. When it is installed
-the guided flow SHALL ask through the ask tool whether to start the review
-now, SHALL load the qsm-usage `usage` skill on yes, and on no SHALL name the
-phrase that starts it later ("review my Claude Code usage"); the install
-line names that phrase. Setup SHALL write nothing and start nothing without
-the person's yes. The `--json` envelope SHALL be unchanged.
-
-#### Scenario: qsm-usage is installed
-
-- **WHEN** the guided flow's doctor has reported and qsm-usage is installed
-- **THEN** the flow SHALL ask whether to start the usage review now, and on
-  yes load the usage skill
-
-#### Scenario: qsm-usage is not installed
-
-- **WHEN** the guided flow's doctor has reported and qsm-usage is not installed
-- **THEN** the flow SHALL say a review session needs qsm-usage and give
-  `qsm-setup install qsm-usage`, and the install's last line SHALL say the same
-
-#### Scenario: The user declines the review
-
-- **WHEN** the user answers no
-- **THEN** the flow SHALL name the phrase that starts the review later
-
 ### Requirement: qsm-builder installs at project scope only
 
 The system SHALL NOT list qsm-builder among the plugins the general
