@@ -42,8 +42,7 @@ or `--skip-specs` (the second only for a change with no deltas).
 1. `openspec archive <id> --yes` with every gate green. Confirm the change sits under the archive
    directory and is gone from `openspec list`.
 2. `openspec validate --all --strict` again, because the move rewrites paths.
-3. How the work lands follows the git rule; where it leaves a choice (merge, pull request, keep),
-   ask the person.
+3. Land by the git rule; where it leaves a choice, ask the person.
 4. If the person named the change's issue, close it with
    `gh issue close <n> --comment "<the work done>"`. Create none.
 

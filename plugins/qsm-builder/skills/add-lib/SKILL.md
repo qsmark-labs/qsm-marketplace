@@ -48,8 +48,6 @@ mise exec -- bun run typecheck
 mise exec -- bun test --parallel ./ ./.gates
 ```
 
-Then land by the git rule.
-
 ## Red flags
 
 - The change adds to `lib/` and deletes nothing: the copies are still there.

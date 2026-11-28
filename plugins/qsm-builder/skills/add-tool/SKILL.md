@@ -66,4 +66,4 @@ mise exec -- bun run typecheck
 mise exec -- bun test --parallel ./ ./.gates
 ```
 
-Run the new verb for real with `--json` and read what it printed. Then land by the git rule.
+Run the new verb for real with `--json` and read what it printed.

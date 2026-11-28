@@ -77,8 +77,6 @@ Run as `mise exec -- ...`, all passing:
 - the hook firing in a fresh session (`claude -p --model haiku "<the call>"`), because a running
   session keeps the module it loaded
 
-Then land by the git rule.
-
 ## Red flags
 
 - A hook body with an `if` that is not matching an event: move it to the verb.
