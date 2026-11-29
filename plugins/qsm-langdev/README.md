@@ -126,9 +126,11 @@ Generate inputs in unit or integration tests at the level that owns the invarian
 
 #### Example: a finding that moves the verdict
 
-The [comparison test](lib/compare.test.ts#L181) removes two findings from `a.txt` and adds one to
-`b.txt`. The total drops from two to one, yet the verdict fails and identifies the new finding
-in `b.txt`. A CLI behaviour scenario can check the same report through `qsm-langdev check`.
+The test "A fix does not offset a new finding elsewhere" removes two findings from `a.txt` and
+adds one to `b.txt`. The total drops from two to one, yet the verdict fails and identifies the
+new finding in `b.txt`. [Comparison tests](lib/compare.test.ts)
+
+A CLI behaviour scenario can check the same report through `qsm-langdev check`.
 
 A candidate Bend law can cover the narrower identity rule. Given measured finding counts
 keyed by identity and normalized paths, a key with a higher current count contributes the
