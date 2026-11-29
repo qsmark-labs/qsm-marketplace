@@ -62,11 +62,11 @@ are possible.
 
 Each of `software-design`, `software-testing`, `domain-modeling`, `software-architecture`,
 `distributed-systems` and `writing` SHALL fire on the task its description names (cutting a module
-or interface; deciding whether a change needs a test and the cheapest proof; modelling business
-rules; choosing an architecture style and recording the decision; splitting services and choosing
-how they talk; writing what a reader ships or keeps) and SHALL give the decisions with the reason
-beside each. None SHALL restate another skill's rules, hold a language idiom, or fire on a task
-outside its description.
+or interface; choosing the cheapest test of meaningful behaviour, including generated cases,
+coverage, mutation and formal proof; modelling business rules; choosing an architecture style and
+recording the decision; splitting services and choosing how they talk; writing what a reader ships
+or keeps) and SHALL give the decisions with the reason beside each. None SHALL restate another
+skill's rules, hold a language idiom, or fire on a task outside its description.
 
 #### Scenario: A task inside a skill's subject
 

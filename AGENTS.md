@@ -49,7 +49,7 @@ touching its users (Cockburn, ports and adapters).
   verb. A person reaches it from a shell, a hook reaches the same verb as `$.<noun>.<verb>()`:
   `qsm-index reindex <path>` is `$.index.reindex({ path })`.
 - **Evals over unit tests.** A change is proved by the least work that runs the real path end to
-  end; a unit test only for logic the real run cannot reach. No test count goal.
+  end; a unit test for a rule the real run cannot exercise cheaply. No test count goal.
 - **Clean before and after.** A tool leaves the machine as it found it, plus what it was asked
   to add: an installer removes what older versions left, and a run leaves no process or temp entry.
 - **No history in the tree.** When a decision changes, the old form is deleted everywhere. Git is
@@ -216,8 +216,12 @@ mise exec -- bun run test:hooks
 - Every test runs in parallel, here and in CI: one worker per core, so the machine is loaded by
   design. A test owns everything it uses (its sandbox, home, processes and ports), waits for the
   end of what it starts, and leaves nothing behind, so it runs again at once, alone or beside any
-  other. It stays simple: the flow it proves and nothing else. A tool's tests carry fuzz cases for
-  its inputs and a mutation run of its logic.
+  other.
+- Test observable promises whose failure matters. In unit and integration tests, generate
+  input variations at the level that owns each invariant. Run mutation testing on each tool's
+  production logic with both suites and use coverage to find untested promises. The software-testing
+  skill explains how to pick the cases.
+  [Langdev testing tools](plugins/qsm-langdev/README.md#testing) names the tools by language.
 - No test is flaky. A test that fails once and passes on a rerun hides a cause, and the cause is
   found and fixed; a rerun to green is never the answer.
 - The preload `lib/fixtures/sandbox.ts` gives every test 30 s, a fresh run directory, git without
