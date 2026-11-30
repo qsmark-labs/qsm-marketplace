@@ -139,13 +139,13 @@ next step.
 
 The `release-readiness` skill SHALL walk its checklist for the named product, mark each item
 `have` with evidence, `missing`, or `n/a` with a reason, use the Czech or EU rule where the
-checklist's source assumed a US one, and turn each `missing` item into a task.
+checklist's source assumed a US one.
 
 #### Scenario: a launch question gets an evidence table under Czech and EU law
 
 - **WHEN** the person asks what is still needed before selling a product
 - **THEN** the reply is a table of items marked have, missing or n/a with evidence, names Czech
-  or EU specifics, and creates a task per missing item
+  or EU specifics
 
 ### Requirement: Dependencies
 

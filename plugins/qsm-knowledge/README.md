@@ -17,7 +17,7 @@ without either tool, this plugin has no reason to exist.
 
 | Kind | Name | What it does |
 | --- | --- | --- |
-| Skill | `source-notebook` | Decides whether a topic earns a notebook, adds sources, asks it cited questions, keeps it current. |
+| Skill | `source-notebook` | Adds sources, asks it cited questions, keeps it current. |
 | Skill | `grounded-research` | Runs a deep topic in three passes against the notebook, then closes gaps with outside research. |
 | Skill | `vault-note` | Writes one note with the frontmatter the vault needs, links it and validates it. |
 | Agent | `synthesis-pass` | Turns a closed research stage's findings into note-ready drafts. Never fetches a source. |

@@ -8,7 +8,6 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseJson } from "../lib/exec.ts";
-import { isRecord } from "../../../lib/outcome.ts";
 import { isNumber, isString, objectOf, orNull } from "../lib/shape.ts";
 import { fakeBin } from "../../../lib/fixtures/bin.ts";
 import { isolatedEnv, runBin } from "../../../lib/fixtures/cli.ts";
@@ -112,7 +111,11 @@ interface Envelope {
   readonly data: Record<string, unknown> | null;
 }
 
-const isEnvelope = objectOf<Envelope>({ code: isString, exit: isNumber, data: orNull(isRecord) });
+const isEnvelope = objectOf<Envelope>({
+  code: isString,
+  exit: isNumber,
+  data: orNull(objectOf<Record<string, unknown>>({})),
+});
 
 function envelope(run: Run): Envelope {
   const parsed = parseJson(run.stdout, "qsm-forge");
@@ -198,5 +201,24 @@ describe("qsm-forge gh output and forge failures", () => {
     const run = cli(["gh", "status", "12", "--repo", "owner/name"], { GH_FAKE_FAILS: "1" });
     expect(run.code).toBe(1);
     expect(run.stderr).toContain("gh");
+  });
+
+  test("pr-open with an unset App variable is missing, exit 4, naming it, before any call", () => {
+    const run = cli([
+      "gh",
+      "pr-open",
+      "--head",
+      "h",
+      "--base",
+      "main",
+      "--title",
+      "t",
+      "--body-file",
+      "b.md",
+      "--repo",
+      "owner/name",
+    ]);
+    expect(run.code).toBe(4);
+    expect(run.stderr).toContain("QSM_FORGE_APP_ID");
   });
 });

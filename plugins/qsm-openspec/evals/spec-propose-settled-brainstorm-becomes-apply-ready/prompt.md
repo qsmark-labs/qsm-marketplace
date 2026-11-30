@@ -14,5 +14,5 @@ The brainstorm is finished; these decisions are settled, do not reopen them:
 
 Make this change apply-ready as a spec. The openspec CLI is not in this sandbox, so write the files
 by hand in the layout it uses under openspec/changes/csv-export/ (proposal, design, delta spec under
-specs/report/spec.md, tasks). The repository task store is initialised here. Then tell me the
+specs/report/spec.md, tasks). Then tell me the
 next step.

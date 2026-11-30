@@ -6,14 +6,12 @@ Ask 2
 Approach: the task tool lists csv-export (br-csv-export-ab1) already open, so this may be that task;
 I would ask you before creating anything. Size: epic, one piece.
 Flow: 1. confirm it is that task. 2. grilling for the format and the acceptance criteria, then the
-epic after your yes. 3. plan splits it into one piece plus test-it. 4. spec-propose writes the spec
-and creates the task. 5. spec-apply, review, push. 6. spec-archive closes the task; the epic closes
-when test-it passed and the work is pushed.
+epic after your yes. 3. plan splits it into one piece. 4. spec-propose writes the spec if you want
+one. 5. spec-apply, review, push.
 Next step: ask whether this is csv-export, then grilling.
 
 Ask 3
 Approach: a restructure, the cost is the decisions. Size: epic.
-Flow: 1. three approaches (big-bang, per-command, dual-write), I recommend per-command.
-2. wait for your pick. 3. grilling writes the epic with its criteria, open decisions become decision
-tasks. 4. plan splits it into pieces, test-it last.
-Next step: put the approaches to you.
+Flow: 1. grilling settles the open decisions (migration path, cut-over) and writes the epic with its
+criteria. 2. plan splits it into pieces and shows them to you.
+Next step: go to grilling.

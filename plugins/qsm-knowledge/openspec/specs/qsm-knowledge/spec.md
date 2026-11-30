@@ -25,31 +25,11 @@ not silence, on either check.
 - **THEN** doctor SHALL report success only if the binary is on PATH and
   answers a help invocation
 
-### Requirement: Deciding whether a topic earns a notebook
-
-The plugin SHALL provide guidance, triggered when work needs grounding in
-source material, deciding whether a topic justifies a notebook over a
-one-off lookup, weighing whether sources will be revisited, whether the
-topic outlives the task, and whether sources are reachable only through
-the notebook. It SHALL discourage a notebook for one question answered
-once.
-
-#### Scenario: One question, never reopened
-
-- **WHEN** the user needs one fact and will not return to the sources
-- **THEN** the guidance SHALL recommend a one-off lookup, not a notebook
-
-#### Scenario: Recurring topic
-
-- **WHEN** three or more sources will be queried repeatedly across sessions
-- **THEN** the guidance SHALL recommend a notebook
-
 ### Requirement: Stocking and maintaining a notebook's sources
 
 The plugin SHALL provide guidance for adding sources, verifying each
 ingested its intended content, and re-checking freshness before relying on
-it. It SHALL prefer primary sources over secondary summaries and SHALL
-call for sources that disagree, not only sources that agree.
+it. It SHALL prefer primary sources over secondary summaries.
 
 #### Scenario: A source ingests as something other than intended
 
@@ -101,8 +81,8 @@ session from an upstream outage, not a fabricated answer.
 
 ### Requirement: Running a multi-pass grounded research flow
 
-The plugin SHALL provide a research flow, triggered for a topic already
-sized as deep, that decomposes it into three to five falsifiable
+The plugin SHALL provide a research flow, triggered when the person asks
+for deep research, that decomposes it into three to five falsifiable
 sub-questions covering disagreement and gaps, queries the notebook in a
 broad pass, a sharp pass, then an adversarial pass challenging the
 strongest claim, and closes gaps the notebook cannot answer by dispatching
@@ -121,13 +101,6 @@ external research whose findings feed back into it.
 - **THEN** the flow SHALL still produce the research plan, the sub-questions
   and the sources each one needs, SHALL name the gaps it could not close,
   and SHALL be judged on that plan rather than on fetched answers
-
-#### Scenario: No sub-questions decomposed
-
-- **WHEN** the topic has not been split into sub-questions or sized by
-  prior planning
-- **THEN** the flow SHALL NOT proceed and SHALL send it back to be sized
-  first
 
 ### Requirement: Handing off findings instead of writing notes directly
 

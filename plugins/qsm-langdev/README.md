@@ -85,3 +85,61 @@ project that does not need it.
   cross-file run belongs to the `ci` point, whose CI job is not built yet: nothing runs `ci`
   today, and `check --at` takes `pre-commit` and `pre-push`.
 - Everything else: `qsm-langdev --help`.
+
+## Testing
+
+Projects own their test commands and CI jobs. Pick the stack for the language being tested.
+Generate inputs in unit or integration tests at the level that owns the invariant.
+
+| Language | Unit | Integration and behaviour | Generated inputs | Mutation | Coverage |
+| --- | --- | --- | --- | --- | --- |
+| TypeScript / JavaScript on Bun | `bun:test` | `bun:test` through the public entry point. [feats](https://github.com/Questi0nM4rk/feats) for shared Gherkin scenarios. | [fast-check](https://fast-check.dev/docs/introduction/what-is-property-based-testing/) | [StrykerJS](https://stryker-mutator.io/docs/stryker-js/configuration/) command runner calls `bun test`. | [`bun test --coverage`](https://bun.sh/docs/test/code-coverage) for line and function coverage |
+| Python | `pytest` | `pytest` with real adapters in isolated fixtures. [pytest-bdd](https://pytest-bdd.readthedocs.io/en/latest/) for Gherkin. | [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) | [`mutmut run`](https://mutmut.readthedocs.io/en/latest/) with pytest. Use WSL on Windows. | [pytest-cov](https://pytest-cov.readthedocs.io/en/latest/) with `--cov=PACKAGE --cov-branch` |
+| C# / .NET | xUnit | xUnit with the real host or adapter. [Reqnroll](https://docs.reqnroll.net/latest/) for Gherkin on xUnit. | [FsCheck](https://fscheck.github.io/FsCheck/QuickStart.html) | [`dotnet stryker`](https://stryker-mutator.io/docs/stryker-net/introduction/) with the relevant test projects | [Coverlet](https://github.com/coverlet-coverage/coverlet) with `dotnet test --collect:"XPlat Code Coverage"` when using VSTest |
+| Rust | `cargo test` with module tests | `cargo test` with tests in `tests/` through the public API or CLI. Name scenarios by the expected behaviour. | [proptest](https://altsysrq.github.io/proptest-book/intro.html). [cargo-fuzz](https://rust-fuzz.github.io/book/) for coverage-guided parser or codec targets. | [`cargo mutants`](https://mutants.rs/) | [`cargo llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov) |
+| POSIX shell / Bash / zsh | [ShellSpec](https://github.com/shellspec/shellspec) with the target shell | ShellSpec or a subprocess test that asserts exit status, output, and effects | Generate arguments, paths, or stdin with fast-check in `bun:test` or Hypothesis in pytest. Use the same inputs for the unit or CLI boundary that owns the rule. | No recommended automatic mutator. Verify one meaningful change at a time in a scratch copy. | [kcov](https://github.com/SimonKagstrom/kcov) for Bash. For POSIX shell or zsh, track named scenarios when line coverage is unavailable. |
+| fish | `bun:test` or pytest invokes isolated `fish` to source and call the function. | Run the script with `fish` from `bun:test` or pytest and assert exit status, output, and effects. | fast-check or Hypothesis drives the selected test level through a subprocess. | No recommended automatic mutator. Verify one meaningful change at a time in a scratch copy. | Track named scenarios when line coverage is unavailable. |
+
+- Check which processes emit coverage. A report from the parent test runner may omit code reached
+  only through a CLI child. Enable subprocess collection where supported and check that exercised
+  production files appear in the report.
+- Check which production files and suites the mutation run sees. For StrykerJS with the command
+  runner, set `coverageAnalysis: "off"` and call the relevant Bun tests. If tests spawn the CLI,
+  verify that a known mutation in that child reaches the tests and fails a meaningful assertion.
+- Keep the normal suite fast with bounded generated cases. Put longer fuzz campaigns and full
+  mutation runs in separate CI jobs. Keep failures replayable.
+
+### Gherkin scenarios and Bend 2 laws
+
+- Use a named integration test for developer-owned behaviour. Use Gherkin when people review the
+  examples together. The step definitions drive the public interface and assert what a user sees.
+  [Gherkin reference](https://cucumber.io/docs/gherkin/reference/)
+- Consider Bend 2 for a pure rule with a stable invariant and a clear benefit from proving it for
+  every input. Put the claim in `LAWS.bend` and its proof in `PROOF.bend`. Run
+  `bend PROOF.bend --verdict` and require all proofs to check. The verdict checks translated Bend
+  terms, so keep the claim and its assumptions reviewable. The guide documents this command.
+  The marketplace has yet to run it.
+  [Bend guide](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
+- Keep a scenario through the real entry point for wiring, external effects, and failure handling.
+  A proof of a separate model establishes the model's law. Compare the model's output with the
+  production output on the same generated inputs to check that the two agree on those inputs.
+
+#### Example: a finding that moves the verdict
+
+The test "A fix does not offset a new finding elsewhere" removes two findings from `a.txt` and
+adds one to `b.txt`. The total drops from two to one, yet the verdict fails and identifies the
+new finding in `b.txt`. [Comparison tests](lib/compare.test.ts)
+
+A CLI behaviour scenario can check the same report through `qsm-langdev check`.
+
+A candidate Bend law can cover the narrower identity rule. Given measured finding counts
+keyed by identity and normalized paths, a key with a higher current count contributes the
+positive difference to the count of new findings. Compare this count with the corresponding
+TypeScript result on shared generated inputs if a pilot makes the internal comparison available
+to the test. The full verdict also uses total and per-path counts. The CLI scenario exercises the
+combined verdict and reporting.
+
+The Bend guide documents ES-module output for pure definitions. The marketplace has yet to
+verify that import under Bun. For an experiment, pin a Bend version, check that the generated
+module imports, and verify the value representation before comparing results. Keep normal
+coverage and mutation checks on the host code and any adapter.

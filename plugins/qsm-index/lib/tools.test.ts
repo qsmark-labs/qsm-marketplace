@@ -4,7 +4,7 @@
 // A build still running when a test ends is killed with its process group, then every sandbox
 // is removed, whether the test passed or failed.
 
-import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,10 +16,6 @@ import { commit, git } from "../../../lib/fixtures/git.ts";
 import { sandboxDir, untilGone } from "../../../lib/fixtures/sandbox.ts";
 import { fakeRunner, killBuilds, repoWithCache, until, world } from "./test-repo.ts";
 import { context, impact, reindex, search, status, structure } from "./tools.ts";
-
-// A detached build starts a bun process and a fake graphify that sleeps; the default 5 s test
-// limit is too tight for the slowest of them.
-setDefaultTimeout(20_000);
 
 // A build is killed through its lock file in the sandbox; this file's afterEach runs before the
 // preload's, which removes the sandbox.
@@ -349,6 +345,20 @@ describe("a graph read with no index, and search", () => {
   });
 });
 
+/** Whether any process of the group `pid` leads still runs: the leader can end before the
+ * children the kill reached, such as the build's `git status`. */
+function groupAlive(pid: number): boolean {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ESRCH") {
+      return false;
+    }
+    throw error;
+  }
+}
+
 /** A repository, its cache, and a PATH whose graphify sleeps `seconds` and counts its runs in
  * `runs` before it writes the graph. */
 function background(seconds: number) {
@@ -377,7 +387,7 @@ describe("reindex", () => {
     // the test is done with the build: end its group and wait for the end
     const pid = outcome.pid ?? 0;
     process.kill(-pid, "SIGKILL");
-    await untilGone(pid);
+    await until(() => !groupAlive(pid), "every process of the build's group to end");
   });
 
   test("a second reindex while a build runs starts nothing and says so", async () => {

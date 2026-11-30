@@ -35,9 +35,7 @@ Compiles `qsm-openspec` and installs the upstream
 [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec) unless it is there. `--tools none` stops
 upstream from generating prompts that duplicate the skills. Details are in [INSTALL.md](INSTALL.md).
 
-Brings `qsm-essentials` with it: `spec-apply` hands disjoint tasks to its subagents skill. Brings
-`qsm-tasks` with it: it serves the task port, where each change's task is created, claimed and
-closed.
+Brings `qsm-essentials` with it: `spec-apply` hands disjoint tasks to its subagents skill.
 
 ## Use
 

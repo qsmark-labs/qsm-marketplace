@@ -33,8 +33,14 @@ touching its users (Cockburn, ports and adapters).
 
 ## What we believe
 
-- **The best code is the code not written.** Every new file, function or plugin claims something
-  is missing; say the claim, or do not add it.
+- **The minimum, lazily, from what exists.** Do exactly what was asked and nothing more. Before
+  writing anything, find what already does it, here or anywhere, and extend it with the smallest
+  change. Every new file, function or plugin claims something is missing; say the claim, or do
+  not add it.
+- **The CLI itself, before a wrapper.** A skill names the CLI a job already has (`gh`, `git`, `wt`)
+  and the model calls it directly. A plugin wraps a CLI only for what the bare call cannot do, such
+  as keeping a secret out of the context, because a wrapper is code to keep and one more place that
+  can refuse the agent.
 - **One shared thing, never a copy.** Search before adding and edit the owner in place, because
   two copies drift and a fix then lands in one of them.
 - **Loud or working, never silent.** A state that cannot be used is `missing`, `failed`, `worse`
@@ -43,9 +49,9 @@ touching its users (Cockburn, ports and adapters).
   verb. A person reaches it from a shell, a hook reaches the same verb as `$.<noun>.<verb>()`:
   `qsm-index reindex <path>` is `$.index.reindex({ path })`.
 - **Evals over unit tests.** A change is proved by the least work that runs the real path end to
-  end; a unit test only for logic the real run cannot reach. No test count goal.
+  end; a unit test for a rule the real run cannot exercise cheaply. No test count goal.
 - **Clean before and after.** A tool leaves the machine as it found it, plus what it was asked
-  to add: an installer removes what older versions left, and a test leaves no temp dir.
+  to add: an installer removes what older versions left, and a run leaves no process or temp entry.
 - **No history in the tree.** When a decision changes, the old form is deleted everywhere. Git is
   the only history.
 - **Public, so nothing machine-specific.** No employer names, tenant identifiers or machine paths.
@@ -54,12 +60,17 @@ touching its users (Cockburn, ports and adapters).
 
 Each law is the short form; the skill named after it holds the detail.
 
+0. **Everything is cleaned up, forward and backward**: a run that ends, fails or times out leaves
+   no process, temp entry, lock or socket, and a start removes what a crashed earlier run left.
+   Every process a tool starts carries `QSM_OWNER`, and `lib/reap.ts` finds and ends it; the test
+   run fails on any leftover. A change that can leave something behind is not approvable
+   (implementation rule, item 7).
 1. **A plugin owns its content**: skills, agents, code and docs live under the plugin (add-plugin).
 2. **A plugin imports root `lib/` and itself only**; code two plugins need goes to `lib/` (add-lib).
 3. **Docs: `README.md` always, opening with `## Why it exists` in at most five sentences;
    `INSTALL.md` and `USAGE.md` only with a bin; `openspec/` always; nothing else prose-shaped.**
    README is everything a consumer on GitHub needs, the spec says what the plugin does, and
-   upstream behaviour gets a link (add-plugin). Which question each document answers is the table
+   upstream behaviour gets a link (add-plugin). What each document holds is the table
    in `plugins/qsm-setup/instructions/CLAUDE.md` under "Where things live".
 4. **A `SKILL.md` or agent file caps at 12 KB, aims for 8, and has no `references/`**; over the
    cap is two skills (add-skill).
@@ -78,7 +89,7 @@ Each law is the short form; the skill named after it holds the detail.
 
 ```text
 .claude-plugin/marketplace.json   # one entry per plugin, source ./plugins/<name>
-lib/                              # layer 0: install-contract.ts, install-base.ts, legacy-farm.ts, cli-base.ts, outcome.ts, palette.ts, model-graph.ts, qsm-error.ts, qsm-manifest.ts, completions.ts, paths.ts, fs.ts, generate-noun.ts, mcp-stdio.ts, hooks-kit.ts, secret-shapes.ts, detach.ts, loopback.ts, html.ts, touch.ts, fixtures/ (sandbox, cli-fixture, cli, git, bin, install, plugin-fixture, server: tests only), templates/ (hooks-host.ts, what generate-noun copies beside a noun), nothing else
+lib/                              # layer 0: reap.ts, install-contract.ts, install-base.ts, legacy-farm.ts, cli-base.ts, outcome.ts, palette.ts, model-graph.ts, qsm-error.ts, qsm-manifest.ts, completions.ts, paths.ts, fs.ts, generate-noun.ts, mcp-stdio.ts, hooks-kit.ts, secret-shapes.ts, detach.ts, loopback.ts, html.ts, touch.ts, fixtures/ (sandbox, cli-fixture, cli, git, bin, install, plugin-fixture, dead-run, server: tests only), templates/ (hooks-host.ts, what generate-noun copies beside a noun), nothing else
 plugins/<name>/                   # layer 1: one plugin
   .claude-plugin/plugin.json      # name = directory name, author {"name": "qsm"}
   qsm.json                        # bin + command descriptions, only when the plugin ships a CLI
@@ -95,7 +106,7 @@ plugins/<name>/                   # layer 1: one plugin
 ## Which builder skill
 
 Each skill of `qsm-builder` gives the steps, the hard rules with the gate that checks each one, and
-what done means, ending in a `strict-reviewer` review.
+what done means.
 
 | You are adding | Skill |
 | --- | --- |
@@ -129,13 +140,12 @@ what done means, ending in a `strict-reviewer` review.
 
 - GitHub holds the work, and the owner reads it there, often on a phone: a feature and its tasks
   in their issues, a change in its pull request description.
-- Each item opens with its pictures in the order a reader understands it: the BPMN process of the
-  business flow first, then the C4 view of where the code goes, then the least text.
 - The board holds issues only, and every pull request closes one, a side change included: a board
   that mixes issue and pull request numbers leaves the reader unsure which number is the work, and
   work without an issue has no status anyone can see. A report names the work by its issue number
   and title as the board shows it, its pull request after it: "#16 The touch check moves to lib
-  (PR #18)".
+  (PR #18)". Each number in a report is a link to its issue or pull request, so the work opens
+  from the report in one tap.
 - A local HTML page is a bonus for exploring; a claude.ai artifact is never used.
 - A rule the owner states for this marketplace is written here at once, replacing the old text.
 - Every rule here is general, because this marketplace becomes a product for other users: the
@@ -147,12 +157,15 @@ what done means, ending in a `strict-reviewer` review.
 - Only the owner asks Macroscope for a review, by commenting `@macroscope-app review` on a green
   pull request, because every review is paid and an agent opens pull requests the owner may not
   want reviewed at all. An agent never writes that comment.
+- The paid review reads a pull request into `main`: a feature's pull request or a side change. A
+  task's pull request into its feature branch gets `/simplify` and a local review before its push
+  and no paid review, because the feature's pull request reads the same lines once, as they land.
 
 ## Temporary
 
-- Evals are written, not run: a change to a skill or agent writes or updates its eval case, and
-  nobody runs `bun run eval` until the owner has reviewed every case in one pass, because a run
-  against an unreviewed case judges the skill by a grader nobody checked.
+- Agentic evals are written, not run: a change to a skill or agent writes or updates its eval
+  case, and the case stays in the tree unrun until the lens of qsm-builder is finished. Every
+  other eval and test runs.
 
 ## Where work lands
 
@@ -196,10 +209,23 @@ type-aware finding is measured without the dependencies and the engine types.
 mise exec -- bun run validate
 mise exec -- bun run lint
 mise exec -- bun run typecheck
-mise exec -- bun test ./ ./.gates
+mise exec -- bun test --parallel ./ ./.gates
 mise exec -- bun run test:hooks
 ```
 
+- Every test runs in parallel, here and in CI: one worker per core, so the machine is loaded by
+  design. A test owns everything it uses (its sandbox, home, processes and ports), waits for the
+  end of what it starts, and leaves nothing behind, so it runs again at once, alone or beside any
+  other.
+- Test observable promises whose failure matters. In unit and integration tests, generate
+  input variations at the level that owns each invariant. Run mutation testing on each tool's
+  production logic with both suites and use coverage to find untested promises. The software-testing
+  skill explains how to pick the cases.
+  [Langdev testing tools](plugins/qsm-langdev/README.md#testing) names the tools by language.
+- No test is flaky. A test that fails once and passes on a rerun hides a cause, and the cause is
+  found and fixed; a rerun to green is never the answer.
+- The preload `lib/fixtures/sandbox.ts` gives every test 30 s, a fresh run directory, git without
+  background maintenance, and the run's own `bun` first on PATH.
 - `bun test` skips a dot directory unless it is named, and skips `plugins/*/hooks/*.test.ts`;
   `test:hooks` runs those and skips visibly without `claude` on PATH.
 - `bun run plugin-types` regenerates the engine types the hooks typecheck against.

@@ -57,6 +57,7 @@ flowchart LR
   qsm_openspec["qsm-openspec"]
   qsm_plan["qsm-plan"]
   qsm_review["qsm-review"]
+  qsm_secrets["qsm-secrets"]
   qsm_setup["qsm-setup"]
   qsm_tasks["qsm-tasks"]
   qsm_langdev --> qsm_langdev_dotnet_group
@@ -64,9 +65,9 @@ flowchart LR
   qsm_tasks --> qsm_memory
   qsm_openspec --> qsm_builder
   qsm_tasks --> qsm_builder
+  qsm_secrets --> qsm_forge
   qsm_essentials --> qsm_knowledge
   qsm_essentials --> qsm_openspec
-  qsm_tasks --> qsm_openspec
   qsm_tasks --> qsm_plan
   qsm_openspec --> qsm_plan
   qsm_forge --> qsm_review
@@ -74,8 +75,8 @@ flowchart LR
 ```
 
 These plugins need no other plugin and no plugin needs them: `qsm-compuse`, `qsm-ccr`,
-`qsm-book-to-skill`, `qsm-index`, `qsm-opencode`, `qsm-secrets`, `qsm-statusline`, `qsm-usage`,
-`qsm-toolbox`, `qsm-uix`, `qsm-web`, `qsm-worktrunk`, `qsm-bpmn`, `qsm-c4`, `qsm-docs`.
+`qsm-book-to-skill`, `qsm-index`, `qsm-opencode`, `qsm-statusline`, `qsm-usage`, `qsm-toolbox`,
+`qsm-uix`, `qsm-web`, `qsm-worktrunk`, `qsm-bpmn`, `qsm-c4`, `qsm-docs`.
 
 ## Catalog
 
@@ -91,7 +92,7 @@ These plugins need no other plugin and no plugin needs them: `qsm-compuse`, `qsm
 | --- | --- | --- |
 | [qsm-openspec](plugins/qsm-openspec/README.md) | A change that starts in code ends in code nobody can review against an intention. | 3 skills, CLI |
 | [qsm-plan](plugins/qsm-plan/README.md) | Claude's default is to start building the moment an ask arrives, whatever its size: a five-line fix gets a project's ceremony, or a project gets built on a guess. | 2 skills |
-| [qsm-tasks](plugins/qsm-tasks/README.md) | Work that outlives a session is lost unless one place outside the conversation holds it. | 2 skills |
+| [qsm-tasks](plugins/qsm-tasks/README.md) | Agents need a quick way to pick up work, file an issue, or update a project card. | 1 skill |
 
 ### Code quality and languages
 

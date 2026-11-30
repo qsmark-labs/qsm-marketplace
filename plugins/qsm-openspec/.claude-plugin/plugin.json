@@ -2,15 +2,9 @@
   "name": "qsm-openspec",
   "description": "Spec-first development on top of the OpenSpec CLI: three skills carry one change from an unresolved idea through an apply-ready proposal, implementation, and spec sync with archive, and a compiled binary reports the installed OpenSpec version and any upstream prompts that duplicate the skills.",
   "types": "./types/index.d.ts",
-  "keywords": [
-    "openspec",
-    "spec-driven",
-    "proposal",
-    "requirements",
-    "archive"
-  ],
+  "keywords": ["openspec", "spec-driven", "proposal", "requirements", "archive"],
   "author": {
     "name": "qsm"
   },
-  "dependencies": ["qsm-essentials", "qsm-tasks"]
+  "dependencies": ["qsm-essentials"]
 }

@@ -26,7 +26,7 @@ to exist.
 | Skill | `run-and-verify` | Starts the project and proves a change works before anyone says it does |
 | Skill | `software-architecture` | Picks an architecture style, weighs trade-offs, records the decision |
 | Skill | `software-design` | Cuts modules, shapes interfaces and types, decides where complexity lives |
-| Skill | `software-testing` | Decides if a change needs a test and picks the cheapest one that runs the real path |
+| Skill | `software-testing` | Chooses meaningful tests and when to use generated inputs, coverage, mutations or proof |
 | Skill | `subagents` | Writes the task for an agent, splits work, accepts what comes back |
 | Skill | `writing` | Commit messages, tickets, review replies, READMEs, error messages |
 | Agent | `researcher` | Answers where, what and how over a code tree, with file and line citations |

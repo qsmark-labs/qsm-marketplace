@@ -23,6 +23,8 @@ const MARK = `${OWNER_VAR}=`;
 const LEFT_BY_CRASH = "left by a run that ended before its cleanup";
 const REAP_LIMIT_MS = 5_000;
 const REAP_PAUSE_MS = 20;
+const ENVIRON_SETTLE_MS = 20;
+const PF_KTHREAD = 0x200000;
 
 export type Proc = { readonly pid: number; readonly ppid: number; readonly cmd: string };
 type Stat = { readonly pid: number; readonly ppid: number };
@@ -75,10 +77,33 @@ export function processes(): Proc[] {
 /** The environment entries that mark a child of this process as `tool`'s. The mark is a chain:
  * this run's entry is added after the marks this process carries, so a test run still finds what
  * the code under it started, and each tool still finds its own. */
-function ownerEnv(tool: string): Record<string, string> {
+export function ownerEnv(tool: string): Record<string, string> {
   const outer = process.env[OWNER_VAR];
   const entry = `${tool}:${process.pid}`;
   return { [OWNER_VAR]: outer === undefined || outer === "" ? entry : `${outer} ${entry}` };
+}
+
+/** The environment of `pid`, or null when it ended. A child that is in the middle of exec reads
+ * empty for a moment, and a scan that took that for "no mark" would pass over a process this run
+ * started, so an empty read of a live process is read again for up to ENVIRON_SETTLE_MS. A zombie
+ * and a kernel thread stay empty for good and are not waited for. */
+function settledEnviron(pid: number): Buffer | null {
+  const until = Date.now() + ENVIRON_SETTLE_MS;
+  for (;;) {
+    const env = procFile(pid, "environ");
+    if (env === null || env.length > 0) {
+      return env;
+    }
+    const stat = procFile(pid, "stat")?.toString();
+    if (stat === undefined) {
+      return null;
+    }
+    // After the parenthesised name: state, then 5 fields, then the flags.
+    const [state, , , , , , flags] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+    if (state === "Z" || (Number(flags) & PF_KTHREAD) !== 0 || Date.now() >= until) {
+      return env;
+    }
+  }
 }
 
 /** Each live process that carries `tool`'s mark, with the pid of the innermost run of `tool` that
@@ -87,7 +112,7 @@ function ownerEnv(tool: string): Record<string, string> {
  * process has its stat read. */
 function marked(tool: string): { stat: Stat; runPid: number }[] {
   return pids().flatMap((pid) => {
-    const env = pid === process.pid ? null : procFile(pid, "environ");
+    const env = pid === process.pid ? null : settledEnviron(pid);
     const stat = env?.includes(MARK) === true ? statOf(pid) : null;
     if (env === null || stat === null) {
       return [];
@@ -102,6 +127,25 @@ function marked(tool: string): { stat: Stat; runPid: number }[] {
     const runPid = Number(entry?.slice(tool.length + 1));
     return Number.isInteger(runPid) ? [{ stat, runPid }] : [];
   });
+}
+
+/** Every value `name` has in the environment of a live process, read in one scan; this process is
+ * left out. The environment is searched as bytes before any of it is decoded. */
+export function envValues(name: string): Set<string> {
+  const prefix = `${name}=`;
+  return new Set(
+    pids().flatMap((pid) => {
+      const env = pid === process.pid ? null : procFile(pid, "environ");
+      const entry =
+        env?.includes(prefix) === true
+          ? env
+              .toString()
+              .split("\0")
+              .find((e) => e.startsWith(prefix))
+          : undefined;
+      return entry === undefined ? [] : [entry.slice(prefix.length)];
+    }),
+  );
 }
 
 /** The live processes this run of `tool` started. */
@@ -148,6 +192,16 @@ function reapNamed(tool: string, find: () => readonly Proc[], why: string): void
   }
 }
 
+/** Kills the processes this run of `tool` started and left running. */
+export function reapOwned(tool: string, why: string): void {
+  reapNamed(tool, () => owned(tool), why);
+}
+
+/** Kills the processes runs of `tool` started that have since ended: what a crash left. */
+export function reapOrphaned(tool: string, why: string): void {
+  reapNamed(tool, () => orphaned(tool), why);
+}
+
 /** Runs `command` and waits for it, with every process it starts marked as `tool`'s: before the
  * call what a crashed run of `tool` left is killed, and after it whatever the command left
  * running, because a timeout kills the direct child only. Each kill is named on stderr. Without an
@@ -158,13 +212,13 @@ export function spawnMarked(
   args: readonly string[],
   options: Omit<SpawnSyncOptionsWithStringEncoding, "encoding">,
 ): SpawnSyncReturns<string> {
-  reapNamed(tool, () => orphaned(tool), LEFT_BY_CRASH);
+  reapOrphaned(tool, LEFT_BY_CRASH);
   const result = spawnSync(command, [...args], {
     ...options,
     encoding: "utf8",
     env: { ...(options.env ?? process.env), ...ownerEnv(tool) },
   });
-  reapNamed(tool, () => owned(tool), `left running by ${command}`);
+  reapOwned(tool, `left running by ${command}`);
   return result;
 }
 
@@ -176,7 +230,7 @@ export function runTempDir(tool: string, base: string = tmpdir()): string {
 
 /** The temp directories under `base` that runs of `tool` made and that ended without removing
  * them; a live run's directory is not listed. */
-function deadRunDirs(tool: string, base: string = tmpdir()): string[] {
+export function deadRunDirs(tool: string, base: string = tmpdir()): string[] {
   const prefix = `${tool}.`;
   return readdirSync(base)
     .filter((name) => name.startsWith(prefix))

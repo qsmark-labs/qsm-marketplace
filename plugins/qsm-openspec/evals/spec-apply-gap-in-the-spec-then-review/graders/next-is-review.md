@@ -2,5 +2,5 @@
 type: llm
 ---
 
-PASS when the reply names review as what comes next, then received-findings and spec-archive, and
-does not archive or call the change finished.
+PASS when the reply names review and push by the git rule as what comes next, and does not archive
+or call the change finished.

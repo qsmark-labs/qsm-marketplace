@@ -52,8 +52,10 @@ namespace; an empty name searches the whole vault by key name.
 
 ## Rules and their reasons
 
-- A key name is yours to choose, a value is never yours to see. Read the name from `list` and move
-  on; asking "what is the token" asks for the one thing this tool prevents.
+- A key name is yours to choose, a value is never yours to see. Read the name from `list`; asking
+  "what is the token" asks for the one thing this tool prevents. Never echo, truncate or "mask" a
+  value to show you have it, and never put one in an argument (other users read process
+  arguments), a commit, a log line or an error message; `pipe` and `env` exist so you never have to.
 - A missing key: tell the person `run qsm-secrets set <key>` and stop. Offering to store it for
   them means they paste the value into chat, and the paste is the leak; `set` refuses without a
   terminal for the same reason. `qsm-secrets set <key> --gui` opens the askpass pane where the
@@ -61,37 +63,15 @@ namespace; an empty name searches the whole vault by key name.
   yourself, and never run a `qsm-askpass-<kind>` link: the guard refuses both.
 - A locked vault: run `qsm-secrets doctor`, report the failed check and its fix, and wait. The
   unlock is a master password that belongs to the person at their own prompt.
-- A value that reached a file makes that file a secret: do not open or `cat` it, remove it when the
+- Do not run `rbw`, `bw`, `pass`, `gopass`, `keepassxc-cli`, `kwallet-query`, `op` or `secret-tool`,
+  or talk to the secret service over the bus: the guard refuses them through `sudo`, `env`,
+  `xargs`, `sh -c` and pipelines. Do not `cat`, Grep or Glob a `.env`, `.pem`, `id_*` key, `.netrc`,
+  `.aws/credentials`, the vault's files, the pass store or a rendered config. A value that reached a
+  file makes that file a secret: hand its path to the command that needs it and remove it when the
   step is done.
+- A placeholder inside single quotes is never replaced and the guard refuses the command: use
+  double quotes. A `get` descriptor pointing at your own output (`3>&1`, `3>&2`, `3>/dev/stdout`) is
+  refused too.
 - Check a credential with `qsm-secrets check <key>=<VAR> -- <probe>` (for example
   `check npm-token=NPM_TOKEN -- npm whoami`), never by looking at the value, because looking is
   a read.
-- Never put a value in an argument, because other users on the machine can read process arguments.
-  `pipe` and `env` exist so you never have to.
-
-## Red flags
-
-- When you are about to run `rbw`, `bw`, `pass`, `gopass`, `keepassxc-cli`, `kwallet-query`, `op` or
-  `secret-tool` (any verb), or talk to the secret service over the bus, use a verb above instead, because the guard refuses these through `sudo`,
-  `env`, `xargs`, `sh -c` and pipelines, and the refusal is right. `qsm-secrets set` stores,
-  `list` and `has` browse.
-- When you are about to `cat` a `.env`, `.pem`, `id_*` key, `.netrc` or `.aws/credentials`, or
-  read, Grep or Glob the keyring files, the vault's data directory, the pass store or a rendered config, stop, because
-  the value would land in the transcript. Hand a rendered file's path to the command that needs it.
-- When a placeholder sits in single quotes, move it into double quotes, because inside single
-  quotes it is never replaced and the guard refuses the command.
-- When you are about to ask the person to paste a credential into the conversation, ask them to
-  run `qsm-secrets set <key>`, because a pasted value outlives the task.
-- When you want to echo, truncate or "mask" a value to show you have it, say the key and verb
-  instead, because any form of it is still a read.
-- When a command would put a credential in a commit, log line, comment or error message, or
-  redirect a secret-reading command into a file you will read, change it, because each leaves the
-  value where it outlives the task.
-- When `get`'s descriptor points at your own output (`3>&1`, `3>&2`, `3>/dev/stdout`), stop,
-  because the guard refuses it.
-
-## Say it in the reply
-
-Name the key and the verb, never the value: "ran the publish through
-`qsm-secrets env npm-token=NPM_TOKEN`". When a key is missing or the vault is locked, say which
-key, which check failed and the one command the person runs, then wait.

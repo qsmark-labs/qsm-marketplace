@@ -44,8 +44,8 @@ restatement.
 
 The `run-and-verify` skill SHALL state three rules and no more: a change is done when the running
 system was seen doing what was asked, not when the build passes; when nothing written says how the
-project runs, the agent SHALL ask once; after the person's go, the agent SHALL write the run down
-in the project.
+project runs, the agent SHALL work it out from the code and run it, asking only when two readings
+are possible.
 
 #### Scenario: A change with a green build
 
@@ -55,18 +55,18 @@ in the project.
 #### Scenario: Nothing written says how to run
 
 - **WHEN** the project has no written way to run it
-- **THEN** the agent asks once how to start it and write the answer into the project after the
-  person's go, so the next session does not ask
+- **THEN** the agent works out how to start it from the code and runs it, and asks only when two
+  readings are possible
 
 ### Requirement: The design, testing, modelling, architecture, distribution and writing skills
 
 Each of `software-design`, `software-testing`, `domain-modeling`, `software-architecture`,
 `distributed-systems` and `writing` SHALL fire on the task its description names (cutting a module
-or interface; deciding whether a change needs a test and the cheapest proof; modelling business
-rules; choosing an architecture style and recording the decision; splitting services and choosing
-how they talk; writing what a reader ships or keeps) and SHALL give the decisions with the reason
-beside each. None SHALL restate another skill's rules, hold a language idiom, or fire on a task
-outside its description.
+or interface; choosing the cheapest test of meaningful behaviour, including generated cases,
+coverage, mutation and formal proof; modelling business rules; choosing an architecture style and
+recording the decision; splitting services and choosing how they talk; writing what a reader ships
+or keeps) and SHALL give the decisions with the reason beside each. None SHALL restate another
+skill's rules, hold a language idiom, or fire on a task outside its description.
 
 #### Scenario: A task inside a skill's subject
 
@@ -113,8 +113,8 @@ holds. A retry, skip or weakened check SHALL NOT count as a fix.
 ### Requirement: subagents says how and why to delegate
 
 The `subagents` skill SHALL tell how to hand work to a subagent and why: a task with an acceptance
-check the agent can run, its own worktree for a writer, a design decision settled with the person
-first, and a returned briefing treated as a belief to check, not proof.
+check the agent can run, its own worktree for a writer, and a returned briefing treated as a belief
+to check, not proof.
 
 #### Scenario: Handing a task to an agent
 
@@ -200,8 +200,8 @@ is dispatched on a web question and not on an unrelated one.
 A function hook on `agent.spawn` SHALL refuse every spawn that names no model, from the Agent tool,
 a workflow's `agent()` or a plugin, with a reason that names the tiers (haiku, sonnet, opus,
 fable); a fork is exempt, because it always runs on its parent's model. A model left out inherits
-the session's, usually the most expensive one, and the context rule says there is no case where
-that is right. A spawn that names a model SHALL have its description start with the tier in
+the session's, usually the most expensive one, and the context rule says every agent names its
+model. A spawn that names a model SHALL have its description start with the tier in
 brackets (`[sonnet] researcher: …`), unless it already starts with `[`. A `ui.render` hook on the
 transcript's `ToolUse` row of an Agent call SHALL draw the tier before the row in a colour of its
 own (haiku green, sonnet cyan, opus magenta, fable yellow), so the person tells the tiers apart at a
@@ -277,9 +277,7 @@ silently.
 
 ### Requirement: Nothing specific to a language, project, or machine
 
-The plugin SHALL hold no language or framework idiom, no project fact, and no machine fact. A
-project's run and verify facts SHALL be written into that project by the agent, after asking, and
-the `run-and-verify` skill SHALL say how.
+The plugin SHALL hold no language or framework idiom, no project fact, and no machine fact.
 
 #### Scenario: A machine path appears in a skill
 

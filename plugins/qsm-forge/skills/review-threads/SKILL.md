@@ -46,7 +46,8 @@ Two roles, because a finding is closed by a reader or by a test, never by the cl
   "Good"`. When it is not, reply with what is still wrong and leave the thread open.
 - `qsm-forge gh resolve-all <pr>` is the reviewer's sweep after checking every fix: it closes only
   threads whose latest reply starts with "Fixed in". With `--message "<text>"` it posts that text on
-  every open thread and closes them all; use it only when the user asked for exactly that.
+  every open thread and closes them all; use it only when the user asked for exactly that, never to
+  save answering each thread.
 - `resolve` without a message only when nothing needs saying, because a silent resolve on a
   question reads as avoidance.
 - `qsm-forge gh dismiss-reviews <pr>` clears reviews still asking for changes, `--author <login>`
@@ -78,22 +79,4 @@ stay open. When no verb fits, say so and ask instead of routing around the hook.
 `0` did what it said. `2` written wrong, nothing posted. `1` the forge or its CLI refused, and
 the message is theirs: an authentication failure does not fix itself on retry.
 
-## Red flags
-
-- When you are about to reply with a comment id you did not read from `threads`, read it, because
-  a guessed id answers the wrong thread.
-- When you reach for `resolve-all --message` to save answering each thread, answer them, because
-  the reviewer reads the same text everywhere.
-- When a reply says "fixed" with no commit, add the hash, because nobody can verify the claim.
-- When the fix is committed but not pushed, push before the first reply, because the hash in it
-  does not exist on the forge yet.
-- When you are about to resolve your own thread with no test that fails without the fix, reply
-  instead and leave it open, because only a test or the reviewer closes a finding.
-- When the user asked for comments and the payload says `approve`, change it, because approval is
-  the user's call.
-
-## Say it in the reply
-
-Name the forge and the identifier, what you posted, and what is still open: "Replied on
-owner/name#12 src/a.ts:42 with the fix hash; the thread stays open for the reviewer." When something
-was not posted, say so first and why.
+Say in the reply what you posted, where, and what is still open; say first what was not posted.
