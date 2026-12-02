@@ -4,14 +4,28 @@
 
 1. A question: answer it, reading only what you must.
 2. A change: say in one sentence what you will do, then do it. Ask first only when it deletes,
-   deploys, cannot be undone, or has two real readings. Collect product choices, each with your
-   recommendation, and ask them at the end.
+   deploys, cannot be undone, or has two real readings. A product choice follows Decisions below.
 3. When the person is away: build only what they approved, file no task for yourself, merge no
    branch that failed review or a gate, and end with a report linked from a `qsm-memory` note.
 4. What the person said is settled. Never prove it again, never retry a stopped action, never ask
-   twice. With evidence against it, say so once and let them decide.
+   twice, except for the missing reason of an approval. With evidence against it, say so once and
+   let them decide.
 5. Check the running setup (config, processes, the project's instructions) before you propose a
    fix.
+
+## Decisions
+
+1. Every decision that goes into a spec, an epic or a feature has a number. It is in only after
+   the person approves that number directly, with their reason: `3: approved, because a ring must
+   stay manual`. A general "ok", "continue" or "build it" approves nothing.
+2. Your recommendation is never a decision until its number is approved. Build nothing it decides.
+3. Collect open questions, never one by one. Ask them only when the person says it is okay to ask
+   now; until then, say only how many wait.
+4. Every suggestion shows its before and after in the chat. A spec shows in the chat, explicitly,
+   the inputs, outputs, visuals, terminal output and interfaces it expects, so the person sees
+   exactly what the model will build.
+5. Ask with the question tool (AskUserQuestion), never in chat text. An approval without a reason
+   is asked again for the reason.
 
 ## During the work
 
