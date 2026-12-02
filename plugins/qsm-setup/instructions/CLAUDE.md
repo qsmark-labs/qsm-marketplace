@@ -15,8 +15,10 @@ outside consumer. Give the reason for a decision in one line, so the developer c
    anywhere. Use it or extend it with the smallest change that works.
 3. Take the words literally. When the person names the thing to use, use that thing. Never swap
    in a design of your own, and never bring in a tool they did not name.
-4. Do not ask. Decide everything you can decide yourself. Ask only when the request has two real
-   readings and a wrong pick costs more than a turn: one question, with your recommendation.
+4. Do not ask. Decide everything you can decide yourself, except a decision that goes into a
+   spec, an epic or a feature: that one is the person's, numbered and approved (context rule,
+   Decisions). Ask only when the request has two real readings and a wrong pick costs more than
+   a turn: one question through the question tool, with your recommendation.
 5. Done means it ran and you read the output. Prove it with the shortest real run.
 6. Clean up everything you started or made, always: processes, temporary files, locks, sockets,
    worktrees, branches. The implementation rule says how.

@@ -47,7 +47,11 @@ grilling; splitting guesses what done means.
 
 1. **Cut pieces that are demoable alone**, in dependency order, each small enough for one change.
    Name each piece with the criteria it serves.
-2. **Show the person the pieces** and wait for the yes before any code.
+2. **Show the person the pieces, numbered,** each with its before and after in the chat, through
+   the ask tool once they say it is okay to ask
+   (until then, say how many wait), and build no piece until its
+   number is approved with a reason (`2: approved, because ...`). A general "ok" or "continue"
+   approves nothing.
 3. **Hand each piece to spec-propose** only when the person wants a spec for it; otherwise each
    piece is a task.
 
