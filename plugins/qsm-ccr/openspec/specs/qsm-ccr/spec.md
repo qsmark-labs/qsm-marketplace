@@ -233,17 +233,19 @@ name the value and SHALL NOT rewrite it.
 
 ### Requirement: The teammate command reaches every lead session
 
-Activation SHALL NOT write the teammate command to user settings. A lead receives
-`CLAUDE_CODE_TEAMMATE_COMMAND`, the absolute path of the `qsm-ccr` binary, through its process
-environment. The README names the one-line launch
-`CLAUDE_CODE_TEAMMATE_COMMAND="$(command -v qsm-ccr)" claude`.
+Activation SHALL write `CLAUDE_CODE_TEAMMATE_COMMAND`, the absolute path of the `qsm-ccr` binary
+found on `PATH`, into the `env` block of user settings, so every lead session the person starts
+routes teammates by name. It names no provider, so it is not a router value. A value in a lead's
+process environment SHALL take its place for that session. That Claude Code applies a settings
+`env` value to the process environment before it spawns a teammate is unverified.
 When no teammate command is set, doctor SHALL check that `qsm-ccr` is on PATH and explain that
 `qsm-ccr lead` supplies the command and an ordinary Claude lead needs it in its environment. It
 SHALL NOT report a healthy installation as missing merely because doctor runs outside a session.
 
-#### Scenario: Verification that the environment value reaches the teammate spawn
+#### Scenario: Verification that the settings value reaches the teammate spawn
 
-- **WHEN** a `claude` lead started with the variable in its environment spawns a tmux teammate
+- **WHEN** activation has run and a plain `claude` lead, started with no such variable in its
+  shell, spawns a tmux teammate
 - **THEN** `launch.log` holds that teammate's line
 
 #### Scenario: The command points at no executable
@@ -266,8 +268,8 @@ NOT start the daemon while any profile is global.
 #### Scenario: Verification that the throwaway home catches the first start
 
 - **WHEN** activation runs on a machine with no CCR config and then `qsm-ccr lead` starts the daemon
-- **THEN** user settings is byte-identical to before activation, and CCR config holds no global
-  profile
+- **THEN** the only change to user settings is activation's teammate command, and CCR config holds
+  no global profile
 
 #### Scenario: A global profile blocks the start
 
@@ -525,14 +527,15 @@ Each check SHALL run on its own: a check that throws (a file that does not parse
 it sets the CCR profile guard (bootstrapping CCR config when absent), detects the `codex-api`
 provider with its OAuth plugin in CCR config and, when it is missing, answers `missing` naming
 CCR's own Codex import (it never copies CCR's internals to create one), wires the custom router
-when needed, returns codex to its native configuration, and runs a first `sync` unless an earlier
-step did not complete. It never writes user settings. Every file of the
-person's it writes (codex's `config.toml` and its backup, the CCR config it creates)
+when needed, returns codex to its native configuration, writes the teammate command into user
+settings `env`, and runs a first `sync` unless an earlier step did not complete. Every file of the
+person's it writes (codex's `config.toml` and its backup, user settings, the CCR config it creates)
 SHALL be replaced whole or not at all: written to a temp file in the same directory, fsynced and
 renamed, with the file's own mode kept (a new file is `0600`), and no temp file left when the write
 fails. `--dry-run` SHALL name each change and write nothing; `--status` SHALL answer `activated`
-when every step holds, `absent` when none does, `differs` otherwise. User settings SHALL be left
-byte-identical. Install SHALL never run it.
+when every step holds, `absent` when none does, `differs` otherwise. A settings file that does not
+parse SHALL be an `error` naming the file, left as it was. Every other key of user settings SHALL
+be left as it was. Install SHALL never run it.
 
 #### Scenario: Dry run writes nothing
 

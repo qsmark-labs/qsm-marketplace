@@ -45,8 +45,8 @@ qsm-ccr sync                       # make CCR's tokens and model list match code
 qsm-ccr doctor                     # every seam, one verdict, nothing started
 ```
 
-A Claude lead started with `CLAUDE_CODE_TEAMMATE_COMMAND="$(command -v qsm-ccr)" claude` routes
-its teammates by name without changing user settings. A teammate is chosen by its name:
+After activation every Claude lead routes its teammates by name, because activation writes
+`CLAUDE_CODE_TEAMMATE_COMMAND` into `env` of user settings. A teammate is chosen by its name:
 `gpt-6.1-sol-reviewer` runs on the slug the name begins with,
 `gpt-reviewer` on the catalog's default. Take the slugs from `qsm-ccr doctor`. Every verb takes
 `--json`. The full reference is [USAGE.md](USAGE.md).
@@ -71,7 +71,8 @@ what Claude wrote there (history, plans) stays.
   never removes them.
 - Activation edits `~/.codex/config.toml` only to remove what CCR wrote there, after copying it to
   `config.toml.qsm-ccr.bak`.
-- Activation does not add a teammate command to Claude settings. Re-enable CCR profiles in its own
-  UI if the profile guard is no longer wanted.
+- That a plain `claude` lead passes the settings value on to its teammates is unverified. If it
+  does not, launch leads with `CLAUDE_CODE_TEAMMATE_COMMAND="$(command -v qsm-ccr)" claude`.
+- Re-enable CCR profiles in its own UI if the profile guard is no longer wanted.
 - OpenRouter and OpenCode Zen are not shipped: each is one more provider-prefix row once the place
   of its API key is decided.
