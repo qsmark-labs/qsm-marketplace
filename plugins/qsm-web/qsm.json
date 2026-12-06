@@ -155,9 +155,21 @@
             "type": "string",
             "description": "fetch inside this running instance instead of a fresh one"
           },
-          { "name": "html", "type": "boolean", "description": "keep the rendered HTML" },
-          { "name": "screenshot", "type": "boolean", "description": "keep a screenshot" },
-          { "name": "cookies", "type": "boolean", "description": "keep the cookies" },
+          {
+            "name": "html",
+            "type": "boolean",
+            "description": "keep the rendered HTML"
+          },
+          {
+            "name": "screenshot",
+            "type": "boolean",
+            "description": "keep a screenshot"
+          },
+          {
+            "name": "cookies",
+            "type": "boolean",
+            "description": "keep the cookies"
+          },
           {
             "name": "settle",
             "type": "number",
@@ -199,6 +211,11 @@
             "name": "steps",
             "type": "string",
             "description": "the script as inline JSON (exclusive with --file)"
+          },
+          {
+            "name": "tab",
+            "type": "string",
+            "description": "run in this tab of the instance instead of a new one: a tab id, or last for the most recent tab"
           },
           {
             "name": "dryRun",

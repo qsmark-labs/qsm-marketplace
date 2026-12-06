@@ -482,6 +482,32 @@ function readJob(box: Box, file: string | undefined, steps: string | undefined):
   }
 }
 
+/** The tab a script runs in: a fresh one when nothing is chosen, the named one, or `last`, the
+ * most recently opened tab the instance still holds. */
+function chosenTab(box: Box, name: string, raw: string | undefined): number | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  if (raw !== "last") {
+    const id = Number(raw);
+    if (!Number.isInteger(id) || id < 0) {
+      throw new QsmError("usage", "--tab takes a tab id or last");
+    }
+    return id;
+  }
+  const listed = box.send(name, { cmd: "tabs" }, true);
+  if (box.dryRun) {
+    return undefined;
+  }
+  const ids = (Array.isArray(listed.tabs) ? listed.tabs : [])
+    .map((tab) => (isRecord(tab) && typeof tab.tab === "number" ? tab.tab : -1))
+    .filter((id) => id >= 0);
+  if (ids.length === 0) {
+    throw new QsmError("failed", `${name} holds no tab to reuse yet`);
+  }
+  return Math.max(...ids);
+}
+
 function runScript(call: Call, box: Box): Outcome {
   const file = optionalString(call, "file");
   const steps = optionalString(call, "steps");
@@ -489,7 +515,9 @@ function runScript(call: Call, box: Box): Outcome {
     return fail("usage", "script takes exactly one of --file and --steps");
   }
   const job = readJob(box, file, steps);
-  const result = box.send(requiredString(call, "name"), { cmd: "script", ...job });
+  const name = requiredString(call, "name");
+  const tab = chosenTab(box, name, optionalString(call, "tab"));
+  const result = box.send(name, { cmd: "script", ...(tab === undefined ? {} : { tab }), ...job });
   return result.ok === true
     ? ok(result, JSON.stringify(result))
     : fail("failed", "the script did not finish", result);

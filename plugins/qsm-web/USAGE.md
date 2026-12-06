@@ -11,7 +11,7 @@ qsm-web opensrc get <spec|address> [--project <dir>]
 qsm-web doctor        # bins, tvly, the Tavily skills, the Context7 skill
 qsm-web browserbox start | ls | stop <name> | stop --all
 qsm-web browserbox fetch <url> [--in <name>] [--html] [--screenshot] [--cookies] [--keep]
-qsm-web browserbox script <name> (--file <path> | --steps <json>)
+qsm-web browserbox script <name> (--file <path> | --steps <json>) [--tab <id|last>]
 qsm-web browserbox takeover <name> <tab> [--reason <text>] [--timeout <ms>]
 qsm-web browserbox view <name>
 ```
@@ -31,7 +31,9 @@ qsm-web browserbox view <name>
   `click`, `mouse`, `wait`, `extract`, `screenshot`. A failed step ends the run. `mouse` takes a
   point (`{"action": "mouse", "x": 412, "y": 288}`), and `"click": true` clicks there. Every
   mouse move, a click's too, follows a recorded human path inside the browser from wherever the
-  cursor is, overshoots included.
+  cursor is, overshoots included. Without `--tab` each script opens a fresh tab; `--tab <id>`
+  runs it in a tab the instance already holds, and `--tab last` takes the most recent one, so a
+  second script can click and read the page the first one left open.
 - `takeover` opens the live view in your desktop browser and waits for a person to clear a
   challenge there; default timeout five minutes. `view <name>` opens the live view any time.
   The live view asks for a per-instance password, which only these two verbs put in the address

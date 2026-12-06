@@ -45,6 +45,7 @@ export type Web = {
     name: string;
     file?: string;
     steps?: string;
+    tab?: string;
     dryRun?: boolean;
   }): Promise<unknown>;
   browserboxView(options: {
